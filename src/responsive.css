@@ -1,0 +1,164 @@
+/* Responsive */
+@media (min-width: 1500px) {
+  .main-content { padding-right: 55px; padding-left: 55px; }
+  .topbar { padding-right: 55px; padding-left: 55px; }
+  .module-card h3 { font-size: 13px; }
+  .resource-card h3 { font-size: 15px; }
+}
+
+@media (max-width: 1200px) {
+  .main-content { padding: 30px 28px 50px; }
+  .topbar { padding: 0 28px; }
+  .stats-grid { gap: 9px; }
+  .stat-card { padding: 12px; }
+  .stat-card > small { display: none; }
+  .dashboard-lower-grid { grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; }
+  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .generate-layout { grid-template-columns: 330px minmax(0, 1fr); }
+  .generator-config { padding: 19px; }
+  .generated-preview { padding: 23px; }
+  .progress-module-name { width: 190px; }
+}
+
+@media (max-width: 1000px) {
+  .sidebar { width: 220px; }
+  .main-shell { margin-left: 220px; }
+  .brand-copy strong { font-size: 23px; }
+  .nav-item { gap: 9px; padding-right: 10px; padding-left: 10px; font-size: 12px; }
+  .route-card { padding-right: 11px; padding-left: 11px; }
+  .topbar { padding: 0 22px; }
+  .global-search { width: 250px; }
+  .main-content { padding: 27px 22px 45px; }
+  .page-heading { align-items: flex-start; }
+  .dashboard-heading { flex-direction: column; gap: 18px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-hero-grid { grid-template-columns: 1fr; }
+  .week-card { min-height: 190px; }
+  .week-days { max-width: 400px; }
+  .dashboard-lower-grid { grid-template-columns: 1fr; }
+  .dashboard-aside { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .generate-layout { grid-template-columns: 1fr; }
+  .generated-panel { min-height: 450px; }
+  .generate-empty, .generating-state { min-height: 450px; }
+  .practice-start-grid { grid-template-columns: 1fr; max-width: 650px; }
+  .practice-tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .practice-tips > .section-kicker, .practice-tips > h3 { grid-column: 1 / -1; }
+  .tip-item { margin-top: 10px; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  .quiz-aside { display: none; }
+  .progress-grid { grid-template-columns: 1fr; }
+  .progress-module-name { width: 180px; }
+}
+
+@media (max-width: 760px) {
+  .sidebar { width: 246px; transform: translateX(-100%); transition: transform .25s ease; box-shadow: 15px 0 50px #10182c30; }
+  .sidebar.sidebar-open { transform: translateX(0); }
+  .sidebar-close { display: inline-grid !important; }
+  .sidebar-scrim { position: fixed; inset: 0; z-index: 25; display: block; border: 0; background: #111a2b60; backdrop-filter: blur(3px); }
+  .main-shell { margin-left: 0; }
+  .topbar { height: 66px; padding: 0 17px; }
+  .mobile-menu { display: inline-grid; width: 32px; height: 32px; flex-shrink: 0; }
+  .breadcrumb { margin-right: auto; }
+  .breadcrumb > span, .breadcrumb > svg { display: none; }
+  .topbar-actions { gap: 9px; }
+  .global-search { width: min(230px, 42vw); }
+  .global-search kbd { display: none; }
+  .notification-button, .topbar-avatar { display: none; }
+  .main-content { padding: 25px 17px 40px; }
+  .page-heading { flex-direction: column; gap: 17px; margin-bottom: 23px; }
+  .page-heading h1 { font-size: 27px; }
+  .page-heading p { font-size: 12px; }
+  .heading-actions { width: 100%; flex-wrap: wrap; }
+  .heading-actions .button { flex: 1; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-card { min-height: 70px; }
+  .continue-card { padding: 18px; }
+  .continue-card-body { min-height: 210px; }
+  .continue-copy { width: 68%; }
+  .continue-copy h2 { font-size: 21px; }
+  .hero-visual { width: 32%; }
+  .orbit-one { width: 130px; height: 80px; }
+  .orbit-two { width: 110px; height: 120px; }
+  .hero-cpu { width: 65px; height: 65px; border-radius: 17px; }
+  .cpu-visual { width: 40px; height: 40px; }
+  .visual-tag { display: none; }
+  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-aside { grid-template-columns: 1fr; }
+  .practice-promo { min-height: 180px; }
+  .resource-grid { grid-template-columns: 1fr; }
+  .library-toolbar { gap: 10px; }
+  .library-count { display: none; }
+  .category-filters { margin-right: -17px; }
+  .generate-layout { gap: 15px; }
+  .generator-config { padding: 20px; }
+  .generated-preview { padding: 20px; }
+  .generated-title-row h2 { font-size: 22px; }
+  .generated-actions { flex-wrap: wrap; }
+  .practice-start-card { padding: 28px 20px; }
+  .practice-tips { grid-template-columns: 1fr; padding: 23px; }
+  .practice-tips > .section-kicker, .practice-tips > h3 { grid-column: auto; }
+  .tip-item { margin-top: 17px; }
+  .question-card { padding: 22px 18px; }
+  .question-card h1 { font-size: 20px; }
+  .answer-option { align-items: flex-start; font-size: 11px; line-height: 1.4; }
+  .answer-letter { margin-top: -2px; }
+  .quiz-topline { flex-wrap: wrap; gap: 8px; }
+  .quiz-counter { width: 100%; margin-left: 0; }
+  .results-card { padding: 30px 20px; }
+  .progress-hero { align-items: flex-start; padding: 23px; }
+  .progress-hero-stat { display: none; }
+  .progress-module-row { flex-wrap: wrap; gap: 9px; }
+  .progress-module-name { width: calc(100% - 45px); }
+  .progress-module-row .progress-track { order: 5; flex-basis: calc(100% - 85px); }
+  .progress-module-row > b { order: 6; }
+  .progress-module-row > .status-badge { order: 7; margin-left: auto; }
+  .modal-backdrop { padding: 13px; }
+  .modal { max-height: calc(100vh - 26px); }
+  .modal-header { padding: 22px 20px 17px; }
+  .scan-content { padding: 0 20px 20px; }
+  .resource-modal { padding: 25px 20px; }
+  .resource-modal h2 { font-size: 23px; }
+  .toast { right: 17px; bottom: 17px; left: 17px; max-width: none; }
+}
+
+@media (max-width: 480px) {
+  .breadcrumb { display: none; }
+  .topbar-actions { width: 100%; }
+  .global-search { width: 100%; }
+  .mobile-menu { margin-right: 2px; }
+  .stats-grid { gap: 8px; }
+  .stat-card { gap: 8px; padding: 10px; }
+  .stat-icon { width: 30px; height: 30px; }
+  .stat-card strong { font-size: 17px; }
+  .stat-card span { font-size: 9px; }
+  .continue-card-top > span:last-child { display: none; }
+  .continue-card-body { display: block; }
+  .continue-copy { width: 100%; }
+  .hero-visual { display: none; }
+  .continue-progress { max-width: none; }
+  .module-grid { grid-template-columns: 1fr; }
+  .module-card > p { height: auto; }
+  .week-card { padding: 18px; }
+  .week-days { gap: 2px; }
+  .day i { width: 23px; height: 23px; }
+  .format-grid { gap: 7px; }
+  .format-option { padding: 10px; }
+  .level-row { flex-wrap: wrap; }
+  .level-row > span { width: 100%; margin-left: 0; }
+  .generated-title-row { display: block; }
+  .generated-time { margin-top: 10px; }
+  .generated-section { gap: 9px; }
+  .empty-benefits { gap: 8px; }
+  .practice-meta { gap: 10px; flex-wrap: wrap; }
+  .answer-option { gap: 8px; padding: 11px 9px; }
+  .answer-letter { width: 24px; height: 24px; }
+  .results-actions { flex-direction: column; }
+  .results-actions .button { width: 100%; }
+  .activity-card, .skills-card, .progress-modules { padding: 17px; }
+  .bar-chart { gap: 5px; padding-right: 0; padding-left: 0; }
+  .progress-hero h2 { font-size: 21px; }
+  .resource-modal-actions .button { width: 100%; }
+  .save-modal-button { width: 100%; }
+  .indexed-badge { display: none; }
+}

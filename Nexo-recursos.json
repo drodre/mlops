@@ -1,0 +1,308 @@
+[
+  {
+    "id": "nexo-1",
+    "modulo": "Fundamentos de IA",
+    "semana": 1,
+    "titulo": "Transformers en acción",
+    "url": "https://huggingface.co/learn/llm-course/es/chapter1/3",
+    "idioma": "es",
+    "practica": "Elige tres tareas de lenguaje y define una entrada y una salida de ejemplo para cada una."
+  },
+  {
+    "id": "nexo-2",
+    "modulo": "Fundamentos de IA",
+    "semana": 1,
+    "titulo": "Tokenizadores",
+    "url": "https://huggingface.co/learn/llm-course/es/chapter2/4",
+    "idioma": "es",
+    "practica": "Compara una frase en castellano y un manifiesto YAML con el mismo tokenizador. Guarda tokens e identificadores."
+  },
+  {
+    "id": "nexo-3",
+    "modulo": "Fundamentos de IA",
+    "semana": 1,
+    "titulo": "Modelos densos y mezcla de expertos",
+    "url": "https://huggingface.co/blog/moe",
+    "idioma": "en",
+    "practica": "Compara dos fichas de modelos. Separa parámetros totales y activos y explica cuáles intervienen en el almacenamiento."
+  },
+  {
+    "id": "nexo-4",
+    "modulo": "Fundamentos de IA",
+    "semana": 1,
+    "titulo": "Proyectos de Python con uv",
+    "url": "https://docs.astral.sh/uv/concepts/projects/",
+    "idioma": "en",
+    "practica": "Crea el proyecto del analizador y comprueba que puedes reconstruir el entorno con el fichero de bloqueo."
+  },
+  {
+    "id": "nexo-5",
+    "modulo": "Fundamentos de IA",
+    "semana": 1,
+    "titulo": "Inspección de GGUF con gguf_dump",
+    "url": "https://github.com/ggml-org/llama.cpp/blob/master/gguf-py/gguf/scripts/gguf_dump.py",
+    "idioma": "en",
+    "practica": "Genera un inventario JSON con CPU, RAM, GPU, tamaño del fichero, arquitectura y contexto declarado. Marca los campos ausentes como null."
+  },
+  {
+    "id": "nexo-6",
+    "modulo": "Fundamentos de IA",
+    "semana": 2,
+    "titulo": "HTTPX asíncrono y streaming",
+    "url": "https://www.python-httpx.org/async/",
+    "idioma": "en",
+    "practica": "Consulta llama-server en ambos modos. Registra el tiempo hasta el primer contenido y el tiempo total."
+  },
+  {
+    "id": "nexo-7",
+    "modulo": "Fundamentos de IA",
+    "semana": 2,
+    "titulo": "API con FastAPI",
+    "url": "https://fastapi.tiangolo.com/es/tutorial/",
+    "idioma": "es",
+    "practica": "Implementa /health y /models. Prueba también el comportamiento cuando el motor está apagado."
+  },
+  {
+    "id": "nexo-8",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Descargas reproducibles del Hub",
+    "url": "https://huggingface.co/docs/huggingface_hub/main/en/package_reference/file_download",
+    "idioma": "en",
+    "practica": "Descarga un fichero pequeño fijando la revisión y registra repositorio, revisión, ruta y tamaño."
+  },
+  {
+    "id": "nexo-9",
+    "modulo": "Fundamentos de IA",
+    "semana": 4,
+    "titulo": "Estrategias de caché KV",
+    "url": "https://huggingface.co/docs/transformers/kv_cache",
+    "idioma": "en",
+    "practica": "Predice cómo variará la memoria al duplicar el contexto. Comprueba en llama.cpp cuándo se reserva la caché."
+  },
+  {
+    "id": "nexo-10",
+    "modulo": "Fundamentos de IA",
+    "semana": 4,
+    "titulo": "Monitorización con NVML",
+    "url": "https://docs.nvidia.com/deploy/nvml-api/latest/",
+    "idioma": "en",
+    "practica": "Registra VRAM libre y usada antes de cargar el modelo, después de cargarlo y durante la generación."
+  },
+  {
+    "id": "nexo-11",
+    "modulo": "Inferencia y optimización",
+    "semana": 5,
+    "titulo": "Inferencia con llama.cpp",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "idioma": "en",
+    "practica": "Sirve un GGUF local y documenta versión, capas en GPU, contexto y configuración de la caché."
+  },
+  {
+    "id": "nexo-12",
+    "modulo": "Inferencia y optimización",
+    "semana": 5,
+    "titulo": "Pruebas con llama-bench",
+    "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md",
+    "idioma": "en",
+    "practica": "Compara dos repartos de capas con el mismo GGUF. Separa procesamiento de entrada y generación."
+  },
+  {
+    "id": "nexo-13",
+    "modulo": "Inferencia y optimización",
+    "semana": 6,
+    "titulo": "Reutilización de prefijos en vLLM",
+    "url": "https://docs.vllm.ai/en/v0.35.0/features/automatic_prefix_caching/",
+    "idioma": "en",
+    "practica": "Diseña dos series de peticiones con prefijo común y variable. Compara el tiempo hasta el primer token si dispones de hardware compatible."
+  },
+  {
+    "id": "nexo-14",
+    "modulo": "Inferencia y optimización",
+    "semana": 7,
+    "titulo": "Arquitectura de NVIDIA Triton",
+    "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/architecture.html",
+    "idioma": "en",
+    "practica": "Dibuja la ruta de una petición y compara la gestión de colas y lotes con llama.cpp y vLLM."
+  },
+  {
+    "id": "nexo-15",
+    "modulo": "Inferencia y optimización",
+    "semana": 8,
+    "titulo": "Métricas de NVIDIA AIPerf",
+    "url": "https://docs.nvidia.com/aiperf/v0.7.0/reference/ai-perf-metrics-reference",
+    "idioma": "en",
+    "practica": "Define TTFT, ITL y TPOT. Publica p50 y p95 junto con tamaño de muestra, concurrencia y longitudes de entrada y salida."
+  },
+  {
+    "id": "nexo-16",
+    "modulo": "Kubernetes y GPU",
+    "semana": 9,
+    "titulo": "Solicitud de GPU en Kubernetes",
+    "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/",
+    "idioma": "en",
+    "practica": "Crea un pod que solicite una GPU y comprueba los eventos de planificación y los recursos asignables del nodo."
+  },
+  {
+    "id": "nexo-17",
+    "modulo": "Kubernetes y GPU",
+    "semana": 10,
+    "titulo": "GPU compartida por turnos",
+    "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html",
+    "idioma": "en",
+    "practica": "Diseña una prueba con dos pods. Explica qué ocurre si ambos necesitan casi toda la VRAM."
+  },
+  {
+    "id": "nexo-18",
+    "modulo": "Kubernetes y GPU",
+    "semana": 11,
+    "titulo": "Primer InferenceService de KServe",
+    "url": "https://kserve.github.io/website/docs/getting-started/predictive-first-isvc",
+    "idioma": "en",
+    "practica": "Despliega el predictor de ejemplo, envía una petición y guarda la respuesta y las condiciones del recurso."
+  },
+  {
+    "id": "nexo-19",
+    "modulo": "Kubernetes y GPU",
+    "semana": 12,
+    "titulo": "Escalado con KEDA y Prometheus",
+    "url": "https://keda.sh/docs/2.21/scalers/prometheus/",
+    "idioma": "en",
+    "practica": "Diseña una consulta que devuelva la cola pendiente y define el umbral. Mide el arranque en frío si tienes un clúster."
+  },
+  {
+    "id": "nexo-20",
+    "modulo": "Plataforma privada de IA",
+    "semana": 13,
+    "titulo": "Recorrido de una petición en LiteLLM",
+    "url": "https://docs.litellm.ai/docs/proxy/architecture",
+    "idioma": "en",
+    "practica": "Traza la ruta entre cliente y dos proveedores. Documenta cómo comprobarías la recuperación ante un fallo."
+  },
+  {
+    "id": "nexo-21",
+    "modulo": "Plataforma privada de IA",
+    "semana": 14,
+    "titulo": "Búsqueda vectorial con Qdrant",
+    "url": "https://qdrant.tech/documentation/quickstart/",
+    "idioma": "en",
+    "practica": "Indexa diez fragmentos de tus apuntes y registra los tres primeros resultados de cinco consultas."
+  },
+  {
+    "id": "nexo-22",
+    "modulo": "Plataforma privada de IA",
+    "semana": 14,
+    "titulo": "Vectores en PostgreSQL con pgvector",
+    "url": "https://github.com/pgvector/pgvector",
+    "idioma": "en",
+    "practica": "Repite las consultas con los mismos vectores y distancia. Compara resultados y esfuerzo operativo."
+  },
+  {
+    "id": "nexo-23",
+    "modulo": "Plataforma privada de IA",
+    "semana": 15,
+    "titulo": "Buenas prácticas de Amazon EKS para IA",
+    "url": "https://docs.aws.amazon.com/pdfs/eks/latest/best-practices/eks-bpg.pdf#page=621",
+    "idioma": "en",
+    "practica": "Busca AI/ML en la guía. Dibuja una arquitectura con nodos GPU, almacenamiento y permisos. Estima el coste sin aprovisionar recursos."
+  },
+  {
+    "id": "nexo-24",
+    "modulo": "Plataforma privada de IA",
+    "semana": 16,
+    "titulo": "Generador de listas de ApplicationSet",
+    "url": "https://argo-cd.readthedocs.io/en/release-3.2/operator-manual/applicationset/Generators-List/",
+    "idioma": "en",
+    "practica": "Genera aplicaciones para dos entornos y revisa las diferencias en namespace y valores de Helm."
+  },
+  {
+    "id": "nexo-25",
+    "modulo": "LLMOps y fiabilidad",
+    "semana": 17,
+    "titulo": "Métricas de vLLM",
+    "url": "https://docs.vllm.ai/en/latest/design/metrics/",
+    "idioma": "en",
+    "practica": "Diseña un panel de cola, latencia y caché KV. Contrasta los nombres con /metrics de tu versión."
+  },
+  {
+    "id": "nexo-26",
+    "modulo": "LLMOps y fiabilidad",
+    "semana": 18,
+    "titulo": "Trazas con Langfuse y OpenTelemetry",
+    "url": "https://langfuse.com/integrations/native/opentelemetry",
+    "idioma": "en",
+    "practica": "Correlaciona la petición al proxy con la inferencia mediante un identificador de traza y omite el contenido sensible."
+  },
+  {
+    "id": "nexo-27",
+    "modulo": "LLMOps y fiabilidad",
+    "semana": 19,
+    "titulo": "Evaluaciones con Promptfoo",
+    "url": "https://www.promptfoo.dev/docs/guides/",
+    "idioma": "en",
+    "practica": "Define diez casos con criterios de aceptación y compara dos versiones de un prompt."
+  },
+  {
+    "id": "nexo-28",
+    "modulo": "LLMOps y fiabilidad",
+    "semana": 19,
+    "titulo": "Registro de modelos con MLflow",
+    "url": "https://mlflow.org/docs/latest/ml/model-registry/workflow",
+    "idioma": "en",
+    "practica": "Registra dos versiones y documenta cómo reasignar un alias tras detectar una regresión."
+  },
+  {
+    "id": "nexo-29",
+    "modulo": "LLMOps y fiabilidad",
+    "semana": 20,
+    "titulo": "Despliegues seguros en GitLab CI",
+    "url": "https://docs.gitlab.com/ci/environments/deployment_safety/",
+    "idioma": "en",
+    "practica": "Diseña un pipeline que evite despliegues simultáneos y bloquee la promoción si falla la evaluación."
+  },
+  {
+    "id": "nexo-30",
+    "modulo": "Agentes y producción",
+    "semana": 21,
+    "titulo": "Primer servidor MCP en Python",
+    "url": "https://py.sdk.modelcontextprotocol.io/get-started/first-steps/",
+    "idioma": "en",
+    "practica": "Adapta el ejemplo para listar pods de un namespace de pruebas con permisos de solo lectura."
+  },
+  {
+    "id": "nexo-31",
+    "modulo": "Agentes y producción",
+    "semana": 22,
+    "titulo": "Persistencia de LangGraph en Python",
+    "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+    "idioma": "en",
+    "practica": "Interrumpe y reanuda una sesión. Verifica que una segunda sesión conserva un estado independiente."
+  },
+  {
+    "id": "nexo-32",
+    "modulo": "Agentes y producción",
+    "semana": 23,
+    "titulo": "Riesgos de las aplicaciones con LLM",
+    "url": "https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/",
+    "idioma": "en",
+    "practica": "Relaciona tres riesgos con tu plataforma y define para cada uno un control y una prueba de aceptación."
+  },
+  {
+    "id": "nexo-33",
+    "modulo": "Agentes y producción",
+    "semana": 23,
+    "titulo": "Presupuestos en LiteLLM",
+    "url": "https://docs.litellm.ai/docs/proxy/users/",
+    "idioma": "en",
+    "practica": "Diseña límites por equipo y comprueba con peticiones simuladas qué sucede al agotarlos."
+  },
+  {
+    "id": "nexo-34",
+    "modulo": "Agentes y producción",
+    "semana": 24,
+    "titulo": "Validación de respuestas con k6",
+    "url": "https://grafana.com/docs/k6/latest/using-k6/checks/",
+    "idioma": "en",
+    "practica": "Comprueba estado HTTP y contenido durante una prueba de carga. Simula la caída de un proveedor y documenta tiempo de recuperación y errores."
+  }
+]
