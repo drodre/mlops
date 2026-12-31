@@ -1,7 +1,7 @@
 # Nexo · Módulo 01 · Fundamentos de IA
 
 **30 horas · 4 semanas · 4 entregas**  
-La primera semana sigue una petición desde el texto hasta la predicción del siguiente token. Las semanas 2 a 4 conservan el programa original. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
+La primera semana sigue una petición desde el texto hasta la predicción del siguiente token, con el capítulo 1 del curso de LLMs de Hugging Face como teoría. Las semanas 2 a 4 conservan el programa original. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
 
 ## Rutina semanal
 
@@ -23,39 +23,39 @@ Repetir durante cuatro semanas para completar 30 horas.
 
 **Pregunta de partida.** Si un modelo MoE tiene 35 000 millones de parámetros y activa unos 3000 millones por token, ¿basta con reservar memoria para estos últimos? Escribe tu hipótesis antes de comenzar y revísala el domingo.
 
-Las lecturas son selectivas. Dedica el tiempo indicado a leer el apartado pertinente y resolver el ejercicio. El miércoles queda libre.
+La teoría sigue el capítulo 1 del curso de LLMs de Hugging Face, disponible en español. Cada bloque indica la unidad del curso que lo respalda y termina con un ejercicio propio: el curso explica el concepto y el ejercicio lo aplica a tu plataforma. Las lecturas son selectivas. El miércoles queda libre.
 
-### Lunes · ¿Cómo se representa el texto? · 60 min
+### Lunes · ¿Qué son y qué hacen los LLM? · 60 min
 
-**1. Redes neuronales y parámetros · 20 min**  
-Una neurona combina entradas mediante pesos, suma un sesgo y aplica una función de activación. En una red profunda, la salida de una capa alimenta a la siguiente. Los pesos y sesgos son parámetros aprendidos. Las activaciones dependen de la entrada.
+**1. NLP y modelos de lenguaje · 20 min**  
+Lee la unidad 1/2 del curso: del aprendizaje automático clásico a los Transformers, y qué convierte un modelo de lenguaje en un LLM. Los pesos y sesgos son parámetros aprendidos; las activaciones dependen de la entrada.
 
 Calcula ReLU(2 × 0,5 + 3 × (−1) + 1), donde ReLU conserva los positivos y devuelve cero en los demás casos. Repite con la segunda entrada igual a 0. ¿Qué ha cambiado sin volver a entrenar la red?
 
-**2. Tokens y contexto · 20 min**  
-El tokenizador convierte texto en identificadores. Un token puede representar una palabra, parte de ella o un signo. La plantilla de chat también consume espacio. En un decodificador, el historial y la respuesta comparten la ventana de contexto.
+**2. Qué pueden hacer los Transformers · 20 min**  
+Lee la unidad 1/3: las familias de tareas que resuelven estos modelos y la diferencia entre usar un modelo ya entrenado y entrenarlo desde cero.
+
+Elige tres tareas de lenguaje y define una entrada y una salida de ejemplo para cada una. Al menos una debe ser generación de texto, que es la que usará tu plataforma.
+
+**3. Arquitecturas Transformer · 20 min**  
+Lee la unidad 1/6: arquitecturas de codificador, decodificador y secuencia a secuencia (BERT, la familia GPT y T5). Los LLM actuales que vas a desplegar son decodificadores.
+
+Dibuja el recorrido de un decodificador desde los embeddings hasta la proyección final e identifica dónde se mezclan posiciones. En un MoE, el enrutador selecciona expertos para cada token en determinadas capas. Anota qué pesos podrían hacer falta para el siguiente token aunque no se hayan usado en el actual.
+
+### Martes · ¿Cómo funcionan y cómo generan? · 60 min
+
+**4. Tokens y contexto · 20 min**  
+Lee la unidad 2/4 del capítulo 2: el tokenizador convierte texto en identificadores y un token puede representar una palabra, parte de ella o un signo. La plantilla de chat también consume espacio y, en un decodificador, el historial y la respuesta comparten la ventana de contexto.
 
 Compara «El pod está pendiente» y «status: Pending» con el mismo tokenizador. Registra texto, identificadores y recuento. Si el servidor admite 8192 tokens y la entrada completa ocupa 7000, calcula el margen para responder.
 
-**3. Embeddings · 20 min**  
-El identificador sirve para buscar una fila en una tabla de vectores. La distancia numérica entre dos identificadores no mide su semejanza semántica. Las capas posteriores incorporan el contexto. Compara «banco de memoria» y «banco de peces» suponiendo que «banco» recibe el mismo identificador.
+**5. Embeddings y autoatención causal · 20 min**  
+Lee la unidad 1/4: el identificador busca una fila en una tabla de vectores y cada posición genera una consulta (Q), una clave (K) y un valor (V) por cabeza de atención. La máscara causal impide mirar posiciones futuras.
 
-Calcula el tamaño de una tabla con 32 000 filas, 4096 componentes por fila y 2 bytes por componente. Distingue esta tabla de la memoria del modelo completo.
+Calcula el tamaño de una tabla con 32 000 filas, 4096 componentes por fila y 2 bytes por componente, y distingue esta tabla de la memoria del modelo completo. Numera cuatro posiciones y anota, para cada una, las posiciones que puede consultar, incluida ella misma. Explica por qué conservar claves y valores anteriores evita recalcularlos al generar otro token.
 
-### Martes · ¿Cómo se predice el siguiente token? · 60 min
-
-**4. Autoatención causal · 20 min**  
-Cada posición genera una consulta (Q), una clave (K) y un valor (V) por cabeza de atención. La compatibilidad entre consultas y claves determina cuánto aporta cada valor. La máscara causal impide mirar posiciones futuras. Varias cabezas pueden combinar información diferente.
-
-Numera cuatro posiciones. Para cada una, anota las posiciones que puede consultar, incluida ella misma. Explica por qué conservar claves y valores anteriores evita recalcularlos al generar otro token.
-
-**5. Arquitectura Transformer · 20 min**  
-Sigue un decodificador típico. Tras la consulta de embeddings, los bloques combinan atención y una red de procesamiento por posición, con normalización y conexiones residuales. El modelo incorpora información de posición, por ejemplo mediante RoPE en la atención. La proyección final asigna una puntuación a cada posible token siguiente.
-
-Dibuja el recorrido e identifica dónde se mezclan posiciones. En un MoE, el enrutador selecciona expertos para cada token en determinadas capas. Otros componentes siguen participando. Anota qué pesos podrían hacer falta para el siguiente token aunque no se hayan usado en el actual.
-
-**6. Entrenamiento e inferencia · 20 min**  
-En el preentrenamiento causal se comparan predicciones con tokens conocidos y se actualizan pesos mediante gradientes. El ajuste fino continúa el aprendizaje con datos más específicos. Durante la inferencia ordinaria, los pesos permanecen fijos. El servidor procesa la entrada (prefill) y genera sucesivamente nuevos tokens (decode).
+**6. Entrenamiento y generación de texto · 20 min**  
+Lee la parte de entrenamiento de la unidad 1/4 y la unidad 1/8: en el preentrenamiento y el ajuste fino se actualizan los pesos, pero durante la inferencia permanecen fijos. El servidor procesa la entrada (*prefill*) y genera tokens sucesivos (*decode*) eligiendo cada uno entre las puntuaciones de la proyección final, con estrategias como *greedy* o muestreo con temperatura. El motivo de parada lo decide el servidor; lo comprobarás el jueves.
 
 Clasifica tres operaciones y justifica si cambian los pesos del modelo original. Añadir un mensaje al historial, entrenar un adaptador LoRA con la base congelada y continuar el preentrenamiento de todos los parámetros.
 
@@ -81,7 +81,7 @@ Lee los apartados sobre expertos y memoria de *Mixture of Experts Explained*. De
 
 ### Domingo · Autoevaluación y documentación · 60 min
 
-Dedica 20 minutos a responder sin consultar las soluciones y 40 a revisar el inventario, justificar tu hipótesis inicial y documentar cómo reproducir la práctica.
+Dedica 15 minutos al quiz (unidad 1/7, solo en inglés) y al examen (unidad 1/11) del capítulo 1 del curso. A continuación, responde las preguntas de la tabla sin consultar las soluciones y dedica el resto del tiempo a revisar el inventario, justificar tu hipótesis inicial y documentar cómo reproducir la práctica.
 
 | Pregunta | Solución razonada |
 |---|---|
@@ -94,14 +94,18 @@ Dedica 20 minutos a responder sin consultar las soluciones y 40 a revisar el inv
 
 ### Biblioteca de la semana 1
 
-- [Redes neuronales y parámetros](https://developers.google.com/machine-learning/crash-course/neural-networks?hl=es) · ES
-- [Tokenizadores](https://huggingface.co/learn/llm-course/es/chapter2/4) · ES
-- [Embeddings y dimensiones](https://developers.google.com/machine-learning/crash-course/embeddings?hl=es-419) · ES
-- [Autoatención causal](https://developers.google.com/machine-learning/crash-course/llm/transformers) · EN
-- [El bloque Transformer y el preentrenamiento](https://huggingface.co/learn/llm-course/es/chapter1/4) · ES
-- [Transformers en acción](https://huggingface.co/learn/llm-course/es/chapter1/3) · ES
-- [Inferencia y generación de texto](https://huggingface.co/docs/transformers/llm_tutorial) · EN
+- [NLP y modelos de lenguaje · Unidad 1/2](https://huggingface.co/learn/llm-course/es/chapter1/2) · ES
+- [Qué pueden hacer los Transformers · Unidad 1/3](https://huggingface.co/learn/llm-course/es/chapter1/3) · ES
+- [Cómo funcionan los Transformers · Unidad 1/4](https://huggingface.co/learn/llm-course/es/chapter1/4) · ES
+- [Arquitecturas Transformer · Unidad 1/6](https://huggingface.co/learn/llm-course/es/chapter1/6) · ES
+- [Inferencia y generación de texto · Unidad 1/8](https://huggingface.co/learn/llm-course/es/chapter1/8) · ES
+- [Tokenizadores · Unidad 2/4](https://huggingface.co/learn/llm-course/es/chapter2/4) · ES
+- [Quiz del capítulo 1 · Unidad 1/7](https://huggingface.co/learn/llm-course/chapter1/7) · EN
+- [Examen del capítulo 1 · Unidad 1/11](https://huggingface.co/learn/llm-course/es/chapter1/11) · ES
+- [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) · EN
+- [Transformer Explainer (interactivo, GPT-2 en el navegador)](https://poloclub.github.io/transformer-explainer/) · EN
 - [Modelos densos y mezcla de expertos](https://huggingface.co/blog/moe) · EN
+- [Redes neuronales y parámetros](https://developers.google.com/machine-learning/crash-course/neural-networks?hl=es) · ES
 - [Proyectos de Python con uv](https://docs.astral.sh/uv/concepts/projects/) · EN
 - [Inspección de GGUF con gguf_dump](https://github.com/ggml-org/llama.cpp/blob/master/gguf-py/gguf/scripts/gguf_dump.py) · EN
 

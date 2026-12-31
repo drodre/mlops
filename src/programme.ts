@@ -9,7 +9,7 @@ export const programmes: Record<string, ModuleProgramme> = {
   fundamentos: {
     objective: 'Explicar cómo funciona un modelo de lenguaje, servirlo con una API e identificar qué limita su ejecución en un equipo local.',
     weeks: [
-      { topic: 'Arquitectura de los modelos de lenguaje', scope: 'Redes neuronales, tokens, embeddings, atención causal, Transformer y modelos densos frente a MoE.' },
+      { topic: 'Arquitectura de los modelos de lenguaje', scope: 'Capítulo 1 del curso de LLMs de Hugging Face: tareas, arquitecturas, atención y generación. Tokens, MoE y relación entre parámetros y memoria.' },
       { topic: 'Python para infraestructura de IA', scope: 'HTTP asíncrono y streaming, FastAPI, gestión de fallos, pruebas y empaquetado con Docker.' },
       { topic: 'Hugging Face y gestión de modelos', scope: 'Fichas, licencias, formatos, caché y descargas con revisiones reproducibles.' },
       { topic: 'GPU, memoria y rendimiento', scope: 'VRAM, precisión numérica, cuantización, caché KV y mediciones de prefill y decode.' },
