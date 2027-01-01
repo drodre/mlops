@@ -1,6 +1,6 @@
 # Nexo · AI Platform Engineer
 
-34 recursos para 24 semanas. Los títulos y las prácticas son propuestas para Nexo. ES y EN indican el idioma de la fuente. Las prácticas con servicios externos o GPU pueden requerir infraestructura adicional.
+40 recursos para 24 semanas. Los títulos y las prácticas son propuestas para Nexo. ES y EN indican el idioma de la fuente. Las prácticas con servicios externos o GPU pueden requerir infraestructura adicional.
 
 ## Fundamentos de IA
 
@@ -29,10 +29,28 @@
 - [ ] [API con FastAPI](https://fastapi.tiangolo.com/es/tutorial/) · ES  
   Implementa /health y /models. Prueba también el comportamiento cuando el motor está apagado.
 
+- [ ] [Concurrencia y async / await](https://fastapi.tiangolo.com/es/async/) · ES  
+  Identifica qué operaciones de la pasarela pueden ceder el control mientras esperan la respuesta del servidor de inferencia.
+
 ### Semana 3
 
 - [ ] [Descargas reproducibles del Hub](https://huggingface.co/docs/huggingface_hub/main/en/package_reference/file_download) · EN  
   Descarga un fichero pequeño fijando la revisión y registra repositorio, revisión, ruta y tamaño.
+
+- [ ] [Fichas y licencias de modelos](https://huggingface.co/docs/hub/model-cards) · EN  
+  Abre la ficha de un modelo del Hub y localiza la licencia declarada en los metadatos YAML y en el cuerpo de la ficha; registra ambos valores.
+
+- [ ] [Formatos y cuantización](https://huggingface.co/docs/hub/gguf) · EN  
+  Compara dos variantes cuantizadas del mismo modelo en el Hub (p. ej. Q4_K_M y Q8_0) y anota el tamaño de cada fichero y la cuantización declarada.
+
+- [ ] [Cuantización con Transformers](https://huggingface.co/docs/transformers/main/en/quantization/overview) · EN  
+  Identifica tres métodos de cuantización cubiertos (GPTQ, AWQ y bitsandbytes) y describe para qué escenario sirve cada uno.
+
+- [ ] [Safetensors](https://huggingface.co/docs/safetensors/index) · EN  
+  Inspecciona las cabeceras de un fichero .safetensors y explica por qué este formato evita ejecutar código al cargarlo.
+
+- [ ] [Caché del Hub](https://huggingface.co/docs/huggingface_hub/en/guide/cache) · EN  
+  Descarga un repositorio pequeño, localiza su ruta dentro del caché, cambia HF_HOME y comprueba que la siguiente descarga se crea en la ruta nueva.
 
 ### Semana 4
 

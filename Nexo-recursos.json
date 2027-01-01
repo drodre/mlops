@@ -63,6 +63,15 @@
     "practica": "Implementa /health y /models. Prueba también el comportamiento cuando el motor está apagado."
   },
   {
+    "id": "nexo-35",
+    "modulo": "Fundamentos de IA",
+    "semana": 2,
+    "titulo": "Concurrencia y async / await",
+    "url": "https://fastapi.tiangolo.com/es/async/",
+    "idioma": "es",
+    "practica": "Identifica qué operaciones de la pasarela pueden ceder el control mientras esperan la respuesta del servidor de inferencia."
+  },
+  {
     "id": "nexo-8",
     "modulo": "Fundamentos de IA",
     "semana": 3,
@@ -70,6 +79,51 @@
     "url": "https://huggingface.co/docs/huggingface_hub/main/en/package_reference/file_download",
     "idioma": "en",
     "practica": "Descarga un fichero pequeño fijando la revisión y registra repositorio, revisión, ruta y tamaño."
+  },
+  {
+    "id": "nexo-36",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Fichas y licencias de modelos",
+    "url": "https://huggingface.co/docs/hub/model-cards",
+    "idioma": "en",
+    "practica": "Abre la ficha de un modelo del Hub y localiza la licencia declarada en los metadatos YAML y en el cuerpo de la ficha; registra ambos valores."
+  },
+  {
+    "id": "nexo-37",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Formatos y cuantización",
+    "url": "https://huggingface.co/docs/hub/gguf",
+    "idioma": "en",
+    "practica": "Compara dos variantes cuantizadas del mismo modelo en el Hub (p. ej. Q4_K_M y Q8_0) y anota el tamaño de cada fichero y la cuantización declarada."
+  },
+  {
+    "id": "nexo-38",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Cuantización con Transformers",
+    "url": "https://huggingface.co/docs/transformers/main/en/quantization/overview",
+    "idioma": "en",
+    "practica": "Identifica tres métodos de cuantización cubiertos (GPTQ, AWQ y bitsandbytes) y describe para qué escenario sirve cada uno."
+  },
+  {
+    "id": "nexo-39",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Safetensors",
+    "url": "https://huggingface.co/docs/safetensors/index",
+    "idioma": "en",
+    "practica": "Inspecciona las cabeceras de un fichero .safetensors y explica por qué este formato evita ejecutar código al cargarlo."
+  },
+  {
+    "id": "nexo-40",
+    "modulo": "Fundamentos de IA",
+    "semana": 3,
+    "titulo": "Caché del Hub",
+    "url": "https://huggingface.co/docs/huggingface_hub/en/guide/cache",
+    "idioma": "en",
+    "practica": "Descarga un repositorio pequeño, localiza su ruta dentro del caché, cambia HF_HOME y comprueba que la siguiente descarga se crea en la ruta nueva."
   },
   {
     "id": "nexo-9",
