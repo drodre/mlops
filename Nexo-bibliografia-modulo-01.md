@@ -1,7 +1,7 @@
 # Nexo · Bibliografía técnica gratuita
 
 **Módulo 01 · Fundamentos de IA**  
-Ruta AI Platform Engineer · 4 semanas · 9 recursos
+Ruta AI Platform Engineer · 4 semanas · 16 recursos
 
 ## Semana 1 · Arquitectura de los modelos de lenguaje
 
@@ -15,10 +15,16 @@ Ruta AI Platform Engineer · 4 semanas · 9 recursos
 ## Semana 2 · Python para infraestructura de IA
 
 - [ ] [Concurrencia y async / await](https://fastapi.tiangolo.com/es/async/) — FastAPI · Documentación en español. Identifica qué operaciones de la pasarela pueden ceder el control mientras esperan la respuesta del servidor de inferencia.
+- [ ] [llama.cpp · Servidor](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) — ggml-org · Documentación en inglés. Endpoints `/health`, `/v1/models` y `/v1/chat/completions`, y el modo streaming que imita la API de OpenAI.
+- [ ] [OpenAI API · Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) — OpenAI · Referencia en inglés. Interfaz de streaming (`delta`, `finish_reason`) que tu pasarela debe hablar con el mismo dialecto.
+- [ ] [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) — Pydantic · Documentación en inglés. Configuración del servicio mediante variables de entorno con validación.
 
 ## Semana 3 · Hugging Face y gestión de modelos
 
 - [ ] [Downloading files](https://huggingface.co/docs/huggingface_hub/en/package_reference/file_download) — Hugging Face Hub · Referencia de la API en inglés. Compara `hf_hub_download` y `snapshot_download`. Revisa cómo fijar una revisión mediante el identificador de un commit para repetir una descarga.
+- [ ] [Guía de la CLI `hf`](https://huggingface.co/docs/huggingface_hub/main/en/guide/cli) — Hugging Face Hub · Documentación en inglés. Descarga y gestión de repositorios desde la terminal; úsala el lunes y el jueves.
+- [ ] [Referencia de HfApi](https://huggingface.co/docs/huggingface_hub/main/en/package_reference/hf_api) — Hugging Face Hub · Referencia de la API en inglés. Búsqueda, filtros y metadatos desde Python: la base del `search` y del `info` del inventario.
+- [ ] [Caché del Hub](https://huggingface.co/docs/huggingface_hub/en/guide/cache) — Hugging Face Hub · Documentación en inglés. Estructura de blobs, snapshots y refs; lectura del viernes.
 
 ## Semana 4 · GPU, memoria y rendimiento
 

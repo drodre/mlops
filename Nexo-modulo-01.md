@@ -1,7 +1,7 @@
 # Nexo · Módulo 01 · Fundamentos de IA
 
 **30 horas · 4 semanas · 4 entregas**  
-La primera semana sigue una petición desde el texto hasta la predicción del siguiente token, con el capítulo 1 del curso de LLMs de Hugging Face como teoría. Las semanas 2 a 4 conservan el programa original. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
+La primera semana sigue una petición desde el texto hasta la predicción del siguiente token, con el capítulo 1 del curso de LLMs de Hugging Face como teoría. Las semanas 2 y 3 adoptan el mismo formato día a día. La semana 4 conserva el programa original. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
 
 ## Rutina semanal
 
@@ -109,21 +109,179 @@ Dedica 15 minutos al quiz (unidad 1/7, solo en inglés) y al examen (unidad 1/11
 - [Proyectos de Python con uv](https://docs.astral.sh/uv/concepts/projects/) · EN
 - [Inspección de GGUF con gguf_dump](https://github.com/ggml-org/llama.cpp/blob/master/gguf-py/gguf/scripts/gguf_dump.py) · EN
 
-## Semana 2. Python para infraestructura de IA
+## Semana 2 · Python para infraestructura de IA
 
-- [ ] Consumir la API de llama.cpp con HTTPX y asyncio. Probar respuestas completas y en streaming.
-- [ ] Crear una API con FastAPI y Pydantic. Implementar `/health`, `/models`, `/v1/chat/completions`, `/metrics` y `/hardware`.
-- [ ] Añadir tiempos de espera, reintentos, registros y configuración mediante variables de entorno. Escribir pruebas con pytest y empaquetar el servicio con Docker.
+**Objetivos de la semana.** Consumir la API de llama.cpp con HTTPX y asyncio (respuestas completas y en streaming). Crear una API con FastAPI y Pydantic (`/health`, `/models`, `/v1/chat/completions`, `/metrics`, `/hardware`). Añadir tiempos de espera, reintentos, registros y configuración por variables de entorno. Pruebas con pytest y empaquetado con Docker.
 
-**Entrega · LLM API Gateway.** Ejecutar la pasarela en un contenedor y documentar cómo consultar el estado del servicio, listar modelos y enviar una conversación.
+**Pregunta de partida.** Si el motor de inferencia tarda 60 segundos en responder, ¿qué está esperando tu pasarela mientras tanto y cuántos recursos consume por petición? Escribe tu hipótesis sobre timeouts, reintentos y concurrencia, y revísala el domingo apagando `llama-server` a mitad de una petición.
 
-## Semana 3. Hugging Face y gestión de modelos
+Cada bloque indica el recurso que lo respalda y termina con un ejercicio propio: el recurso explica el concepto y el ejercicio lo aplica a tu plataforma. El miércoles queda libre.
 
-- [ ] Explorar Hugging Face Hub y su CLI. Revisar fichas de modelos, licencias, revisiones y cachés.
-- [ ] Estudiar Transformers, Tokenizers y Safetensors. Distinguir el formato GGUF de los métodos de cuantización GPTQ y AWQ.
-- [ ] Buscar modelos desde Python, filtrar variantes por cuantización y descargar una revisión concreta. Registrar licencia, revisión y suma SHA-256 para verificar la integridad.
+### Lunes · HTTP asíncrono y la API de llama.cpp · 60 min
 
-**Entrega · Model Inventory Manager.** Crear una CLI que permita localizar, descargar e inventariar modelos y reproducir la selección de una versión concreta.
+**1. HTTPX asincrónico y streaming · 20 min**  
+Lee la documentación de async de HTTPX: clientes, peticiones y respuestas en streaming. La pasarela no debe bloquear el bucle de eventos mientras espera al motor.
+
+Recorre en pseudocódigo el flujo de una petición con streaming: abrir cliente, enviar, iterar líneas, cerrar. Anota en qué puntos el bucle de eventos puede atender otras peticiones y qué ocurre si una de esas llamadas es síncrona.
+
+**2. La API de llama-server · 20 min**  
+Revisa el README del servidor de llama.cpp: `/health`, `/v1/models` y `/v1/chat/completions`, con compatibilidad con la API de OpenAI y streaming mediante SSE.
+
+Con `curl` haz una petición completa y otra con `"stream": true` (añade `-N` para ver los chunks). Registra el formato de las líneas (`data:`, `delta`, `[DONE]`) y el motivo de parada.
+
+**3. Concurrencia en FastAPI · 20 min**  
+Lee la unidad de concurrencia y async/await de la documentación de FastAPI en español.
+
+Clasifica las operaciones de tu pasarela: leer la lista de modelos, reenviar un chat, agregar métricas. Marca cuáles esperan E/S y cuáles consumen CPU, y justifica cuáles deben ser `async` y cuáles pueden ser `def`.
+
+### Martes · FastAPI, Pydantic y resiliencia · 60 min
+
+**4. FastAPI y Pydantic · 20 min**  
+Sigue los primeros pasos del tutorial de FastAPI: rutas, cuerpos de petición y validación automática.
+
+Define los modelos Pydantic de la pasarela: un mensaje (`role`, `content`), una petición de chat (`messages`, `max_tokens`, `temperature`, `stream`) y su respuesta. Anota qué devuelve FastAPI ante un cuerpo inválido y con qué código.
+
+**5. Diseño de la pasarela · 20 min**  
+Relaciona los cinco endpoints con su comportamiento: `/health` (pasarela y motor), `/models` (proxy), `/v1/chat/completions` (completo y streaming), `/metrics` y `/hardware`.
+
+Escribe la tabla de decisiones: petición → fallo → código → mensaje. Cubre al menos modelo inexistente, motor caído, tiempo de espera agotado y cuerpo inválido.
+
+**6. Tiempos de espera, reintentos y configuración · 20 min**  
+Revisa los timeouts de HTTPX (conexión, lectura, escritura, pool), los reintentos con espera progresiva y la configuración con pydantic-settings.
+
+Define tu política antes de programarla: ¿qué errores se reintentan (conexión, 5xx, 429) y cuáles no (4xx)? ¿Cuántos intentos máximo? ¿Qué timeout por fase? ¿Qué variables de entorno expone el servicio (`LLAMA_BASE_URL`, `GATEWAY_TIMEOUT_S`, `RETRY_MAX`)?
+
+### Miércoles · Descanso
+
+### Jueves · Laboratorio local · 60 min
+
+- **15 min.** Arranca `llama-server` con un GGUF pequeño (como el LFM3-1.7B local). Comprueba `/health` y `/v1/models` con curl. Registra versión, puerto y modelo cargado.
+- **20 min.** Desde Python con HTTPX, repite la petición en modo completo y en streaming. Mide el tiempo hasta el primer contenido (TTFT) y el tiempo total, e imprime cada chunk con su marca de tiempo.
+- **15 min.** Simula un fallo: detén el motor (o apunta a un puerto equivocado). Registra el comportamiento en crudo y después con un timeout de 5 segundos: qué excepción aparece y cuánto tarda en fallar.
+- **10 min.** Anota qué mediste y qué solo inferiste. Lista los tres comportamientos que la pasarela debe gestionar: motor caído, motor lento y modelo inexistente.
+
+### Viernes · Lectura técnica en inglés · 30 min
+
+Lee la referencia de Chat Completions de la API de OpenAI, con atención a `stream`, `delta` y `finish_reason`; llama-server imita esa interfaz. Define en una frase cada término en español: *delta*, *finish_reason*, *SSE* y *temperature*. Señala qué campos debe reenviar tu pasarela tal cual y cuáles genera ella misma.
+
+### Sábado · LLM API Gateway · 180 min
+
+1. **30 min.** Inicializa el proyecto con uv. Añade fastapi, uvicorn, httpx, pydantic-settings y pytest. Define la configuración por variables de entorno y la estructura del paquete.
+2. **50 min.** Implementa `/health` (estado del motor sin tumbar la pasarela), `/models` (proxy al motor) y `/v1/chat/completions` en modo completo y streaming con `StreamingResponse`. Reutiliza un único `AsyncClient` durante toda la vida del servicio.
+3. **45 min.** Añade `/metrics` y `/hardware`, timeouts por fase, reintentos con espera progresiva solo para errores reintentables y registros estructurados con el identificador de cada petición.
+4. **55 min.** Escribe pruebas con pytest sin necesidad del motor real (mock o monkeypatch): validación de entrada, `/health` con motor caído y parseo del streaming. Crea el Dockerfile, construye la imagen y documenta los comandos.
+
+**Criterio de aceptación.** El contenedor responde con el motor encendido y apagado, reflejando el estado del motor sin dejar de vivir. El streaming llega por trozos (el TTFT es claramente menor que el tiempo total, verificable con `curl -N`). Los reintentos tienen límite y se ven en los registros. `pytest` pasa sin motor. El README documenta build, ejecución y pruebas.
+
+### Domingo · Autoevaluación y documentación · 60 min
+
+Reproduce los dos fallos del jueves contra la pasarela ya construida y guarda la salida. Dedica 15 minutos a responder las preguntas de la tabla sin consultar las soluciones y el resto a revisar el código, justificar tu hipótesis inicial y documentar cómo reproducir la práctica.
+
+| Pregunta | Solución razonada |
+|---|---|
+| ¿Qué pasa si un endpoint `async` hace una llamada HTTPX síncrona? | Bloquea el bucle de eventos: el resto de peticiones esperan aunque el motor responda rápido. Se evita con `AsyncClient` o declarando el endpoint como `def`. |
+| ¿Qué debe devolver `/health` con el motor caído? | La pasarela sigue viva, así que informa del estado: p. ej. 503 con el detalle, o 200 con un campo `engine: down`. Lo importante es que la elección esté documentada. |
+| ¿Qué errores merecen reintento? | Errores de conexión, timeouts de lectura, 5xx y 429. No los 4xx de validación. Siempre con número máximo de intentos y espera progresiva. |
+| ¿Cómo demuestras que el streaming es real? | Con marcas de tiempo por chunk: el TTFT debe ser muy menor que el tiempo total y la última línea debe ser `[DONE]`. |
+| ¿Por qué un único `AsyncClient` para todo el servicio? | Reutiliza el pool de conexiones (keep-alive). Crear uno por petición desperdicia la apertura de TCP y puede agotar descriptores. |
+| ¿Qué riesgo hay en guardar métricas en memoria? | Estructuras no acotadas por petición o usuario son una fuga de memoria. Agrega en contadores acotados o usa un cliente Prometheus. |
+
+### Biblioteca de la semana 2
+
+- [HTTPX asíncrono y streaming](https://www.python-httpx.org/async/) · EN
+- [API con FastAPI](https://fastapi.tiangolo.com/es/tutorial/) · ES
+- [Concurrencia y async / await](https://fastapi.tiangolo.com/es/async/) · ES
+- [llama.cpp · Documentación del servidor](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) · EN
+- [OpenAI API · Chat Completions y streaming](https://platform.openai.com/docs/api-reference/chat/create) · EN
+- [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) · EN
+- [pytest · Primeros pasos](https://docs.pytest.org/en/stable/getting-started.html) · EN
+- [FastAPI · Despliegue en Docker](https://fastapi.tiangolo.com/deployment/docker/) · EN
+
+## Semana 3 · Hugging Face y gestión de modelos
+
+**Objetivos de la semana.** Explorar el Hub y su CLI: fichas, licencias, revisiones y cachés. Estudiar Transformers, Tokenizers y Safetensors, distinguiendo el formato GGUF de los métodos de cuantización GPTQ y AWQ. Buscar modelos desde Python, filtrar variantes por cuantización y descargar una revisión concreta, registrando licencia, revisión y suma SHA-256.
+
+**Pregunta de partida.** Hoy descargas un modelo del Hub. Mañana el autor publica una actualización en la misma rama. ¿Tu copia sigue siendo la misma pieza de software? ¿Qué necesitas registrar hoy para poder reproducirla dentro de seis meses, aunque el repositorio cambie?
+
+### Lunes · El Hub y sus formatos · 60 min
+
+**1. Fichas, CLI y descargas · 20 min**  
+Explora una ficha de modelo en el Hub: descripción, metadatos YAML, licencia y ficheros. Revisa la guía de la CLI (`hf`) y descarga un fichero pequeño, como el tokenizador de un modelo diminuto, con `hf download`.
+
+Localiza el fichero dentro del caché local y registra repositorio, ruta, tamaño y fecha. Anota qué información de la ficha no vive en el fichero descargado.
+
+**2. GGUF y Safetensors · 20 min**  
+Lee la documentación del formato GGUF en el Hub y el índice de Safetensors.
+
+Completa una tabla comparativa: qué contiene cada formato, qué software lo lee y si cargarlo puede ejecutar código. Añade una fila para GPTQ y otra para AWQ, explicando por qué no son formatos de fichero sino métodos de cuantización.
+
+**3. Revisiones e integridad · 20 min**  
+Lee la referencia de descarga de ficheros del Hub: `hf_hub_download`, `snapshot_download` y el parámetro `revision`.
+
+Elige un modelo con varias revisiones y copia el SHA de un commit concreto. Predice cómo verificarías que lo descargado es exactamente esa versión antes de comprobarlo el jueves.
+
+### Martes · Descubrir, filtrar y descargar desde Python · 60 min
+
+**4. Búsqueda y filtrado con HfApi · 20 min**  
+Estudia la referencia de HfApi: `list_models` con búsqueda y filtros, y `model_info` para los metadatos de un repositorio.
+
+Encuentra tres variantes cuantizadas del mismo modelo base (p. ej. Q4_K_M, Q5_K_M y Q8_0) y registra repositorio, tamaño, licencia y número de descargas de cada una.
+
+**5. Descarga reproducible · 20 min**  
+Revisa cómo fijar una revisión al descargar y cómo elige el Hub la ruta del caché (`blobs`, `snapshots`, `refs`).
+
+Descarga un fichero fijando el SHA del lunes. Inspecciona la estructura generada en el caché y apunta qué parte apunta a la revisión y qué parte al contenido.
+
+**6. Licencias y debida diligencia · 20 min**  
+Lee la guía de fichas de modelo y localiza la licencia tanto en el YAML de metadatos como en el cuerpo de la ficha.
+
+Compara una licencia permisiva (p. ej. Apache 2.0) con una restringida. Escribe dos frases por modelo: qué podrías y qué no podrías hacer con él en una instalación para cliente.
+
+### Miércoles · Descanso
+
+### Jueves · Laboratorio local · 60 min
+
+- **15 min.** Descarga con la CLI un fichero fijando la revisión (`--revision`). Registra la ruta del caché resultante.
+- **20 min.** Desde Python, descarga el mismo fichero con `hf_hub_download` y `revision=`. Calcula su SHA-256 y repite la descarga en un `HF_HOME` distinto: las sumas deben coincidir para la misma revisión.
+- **15 min.** Lee la cabecera de un `.safetensors` local, como el del granite-4.1-3b: los primeros 8 bytes indican la longitud de una cabecera JSON. Lista tres tensores con su tipo y forma, y explica por qué ese formato no ejecuta código al cargarse.
+- **10 min.** Compara los metadatos de tu GGUF local (semana 1) con la ficha del Hub del mismo modelo: contexto, cuantización y tamaño. Anota cualquier discrepancia.
+
+### Viernes · Lectura técnica en inglés · 30 min
+
+Lee la guía de la caché del Hub en inglés. Define en una frase cada término en español: *blob*, *snapshot*, *ref*, descarga *incompleta* y *lock*. Explica qué ocurre si interrumpes una descarga grande y cómo se retoma.
+
+### Sábado · Model Inventory Manager · 180 min
+
+1. **30 min.** Inicializa el proyecto con uv. Añade huggingface_hub, typer o argparse, y pydantic. Define los comandos: `search`, `info`, `download` e `inventory`.
+2. **50 min.** Implementa `search` con `list_models` (búsqueda, etiquetas y licencia) e `info` con `model_info` y la revisión del repositorio: registra licencia, etiquetas, tamaño y SHA del commit.
+3. **50 min.** Implementa `download` con `hf_hub_download` o `snapshot_download` fijando revisión y patrón de ficheros, cálculo de SHA-256 y distinción entre caché y copia local. `inventory` escanea un directorio y reutiliza el parseo GGUF de la semana 1.
+4. **50 min.** Escribe pruebas con pytest sin red (fixtures o monkeypatch de HfApi). Documenta en el README cómo reproducir una selección concreta: repositorio, revisión, fichero y suma.
+
+**Criterio de aceptación.** El JSON de inventario registra por modelo: repositorio, revisión (SHA del commit), licencia, tamaño, formato y SHA-256, con null para lo desconocido. `download --revision <sha>` reproduce la versión exacta y la suma lo confirma. Los modelos con acceso restringido fallan con un mensaje claro, no con una traza cruda.
+
+### Domingo · Autoevaluación y documentación · 60 min
+
+Responde las preguntas de la tabla sin consultar las soluciones y dedica el resto a revisar el inventario, justificar tu hipótesis inicial y documentar cómo reproducir la práctica.
+
+| Pregunta | Solución razonada |
+|---|---|
+| ¿Por qué fijar un SHA de commit y no "la última versión"? | Las ramas se mueven; el SHA es inmutable. Sin él, la misma orden produce piezas distintas según la fecha. |
+| ¿Cómo organiza el caché del Hub? | Los contenidos viven en `blobs` con nombre por hash; `snapshots/<revisión>/` enlaza los ficheros de cada revisión; `refs` guarda las ramas. Cambiar `HF_HOME` traslada todo. |
+| ¿Diferencia entre GGUF y Safetensors? | GGUF es un contenedor completo (pesos, metadatos y tokenizador) para llama.cpp. Safetensors guarda solo tensores y se carga sin ejecutar código. |
+| ¿GPTQ y AWQ son formatos de fichero? | No. Son métodos de cuantización; sus pesos suelen distribuirse como safetensors y, a veces, como GGUF. |
+| ¿Qué garantiza el SHA-256? | La integridad del contenido: que los bytes descargados son los esperados. No garantiza procedencia ni autenticidad. |
+| ¿Cuándo usar `snapshot_download`? | Cuando necesitas varios ficheros de un repositorio con patrones de inclusión o exclusión; para un único fichero basta `hf_hub_download`. |
+
+### Biblioteca de la semana 3
+
+- [Descargas reproducibles del Hub](https://huggingface.co/docs/huggingface_hub/main/en/package_reference/file_download) · EN
+- [Fichas y licencias de modelos](https://huggingface.co/docs/hub/model-cards) · EN
+- [Formatos y cuantización](https://huggingface.co/docs/hub/gguf) · EN
+- [Cuantización con Transformers](https://huggingface.co/docs/transformers/main/en/quantization/overview) · EN
+- [Safetensors](https://huggingface.co/docs/safetensors/index) · EN
+- [Caché del Hub](https://huggingface.co/docs/huggingface_hub/en/guide/cache) · EN
+- [Guía de la CLI `hf`](https://huggingface.co/docs/huggingface_hub/main/en/guide/cli) · EN
+- [Referencia de HfApi](https://huggingface.co/docs/huggingface_hub/main/en/package_reference/hf_api) · EN
 
 ## Semana 4. GPU, memoria y rendimiento
 
