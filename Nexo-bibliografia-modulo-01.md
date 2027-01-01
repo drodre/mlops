@@ -1,7 +1,7 @@
 # Nexo · Bibliografía técnica gratuita
 
 **Módulo 01 · Fundamentos de IA**  
-Ruta AI Platform Engineer · 4 semanas · 16 recursos
+Ruta AI Platform Engineer · 4 semanas · 18 recursos
 
 ## Semana 1 · Arquitectura de los modelos de lenguaje
 
@@ -30,3 +30,5 @@ Ruta AI Platform Engineer · 4 semanas · 16 recursos
 
 - [ ] [Estrategias de caché KV](https://huggingface.co/docs/transformers/es/kv_cache) — Hugging Face Transformers · Documentación en español. Compara las estrategias de caché según el consumo de memoria y la latencia. Identifica cuáles tienen un equivalente en tu motor de inferencia.
 - [ ] [llama.cpp](https://github.com/ggml-org/llama.cpp) — ggml-org · Repositorio y documentación en inglés. Localiza las instrucciones de inferencia con GGUF y las pruebas con `llama-bench`. Registra la versión del motor y compara dos configuraciones de capas en GPU con el mismo modelo.
+- [ ] [Monitorización con NVML](https://docs.nvidia.com/deploy/nvml-api/latest/) — NVIDIA · Documentación de la API en inglés. Apartados de memoria de dispositivo, de host y de contexto; lectura del viernes.
+- [ ] [llama-bench](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md) — ggml-org · Documentación de la herramienta en inglés. Medición por lotes de prefill y decode; base de la matriz del sábado.

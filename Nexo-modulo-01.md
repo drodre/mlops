@@ -1,7 +1,7 @@
 # Nexo · Módulo 01 · Fundamentos de IA
 
 **30 horas · 4 semanas · 4 entregas**  
-La primera semana sigue una petición desde el texto hasta la predicción del siguiente token, con el capítulo 1 del curso de LLMs de Hugging Face como teoría. Las semanas 2 y 3 adoptan el mismo formato día a día. La semana 4 conserva el programa original. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
+La primera semana sigue una petición desde el texto hasta la predicción del siguiente token, con el capítulo 1 del curso de LLMs de Hugging Face como teoría. Las semanas 2, 3 y 4 adoptan el mismo formato día a día. Usa el repositorio `ai-platform-engineering-lab` para reunir los resultados.
 
 ## Rutina semanal
 
@@ -283,14 +283,88 @@ Responde las preguntas de la tabla sin consultar las soluciones y dedica el rest
 - [Guía de la CLI `hf`](https://huggingface.co/docs/huggingface_hub/main/en/guide/cli) · EN
 - [Referencia de HfApi](https://huggingface.co/docs/huggingface_hub/main/en/package_reference/hf_api) · EN
 
-## Semana 4. GPU, memoria y rendimiento
+## Semana 4 · GPU, memoria y rendimiento
 
-- [ ] Estudiar CUDA, VRAM, ancho de banda y representaciones FP32, FP16, BF16, INT8 e INT4.
-- [ ] Analizar cómo afectan al consumo de memoria la cuantización, la caché KV y el reparto de capas entre CPU y GPU. Distinguir el procesamiento inicial del contexto (*prefill*) de la generación (*decode*) y estudiar FlashAttention.
-- [ ] Comparar cuantizaciones y tamaños de contexto en llama.cpp con la misma entrada. Medir RAM, VRAM, tiempo hasta el primer token (TTFT) y tokens por segundo. Registrar los casos de memoria insuficiente (OOM).
-- [ ] Exportar los resultados a CSV o JSON y representarlos gráficamente.
+**Objetivos de la semana.** Estudiar CUDA, VRAM, ancho de banda y representaciones FP32, FP16, BF16, INT8 e INT4. Analizar cómo afectan al consumo de memoria la cuantización, la caché KV y el reparto de capas entre CPU y GPU. Distinguir el prefill del decode y estudiar FlashAttention. Comparar cuantizaciones y tamaños de contexto en llama.cpp, medir RAM, VRAM, TTFT y tokens por segundo, y registrar los casos de memoria insuficiente (OOM). Exportar los resultados y representarlos gráficamente.
 
-**Entrega · LLM Memory & Performance Lab.** Documentar qué configuración funciona mejor en la RTX 2060 para cada contexto probado y justificarla con las mediciones.
+**Pregunta de partida.** El fichero de tu modelo Q4 ocupa menos de lo que `nvidia-smi` muestra, y al duplicar el contexto la memoria crece de forma lineal. ¿Qué se reserva exactamente, cuándo se reserva y qué se puede recuperar sin cambiar el modelo? Escribe tu hipótesis y revísala con mediciones el domingo.
+
+### Lunes · Los números de la memoria y el rendimiento · 60 min
+
+**1. VRAM, ancho de banda y presupuesto de memoria · 20 min**  
+Repasa qué reserva un servidor de inferencia en marcha: pesos, caché KV, búferes de cómputo y contexto de CUDA. El ancho de banda (GB/s) determina la velocidad a la que los pesos fluyen durante la generación.
+
+Calcula la memoria de los pesos de LFM3-1.7B y de granite-4.1-3b en FP16, INT8 e INT4, y compárala con el tamaño real de los ficheros. Anota qué cifras no cuadran y por qué.
+
+**2. Representaciones numéricas · 20 min**  
+Estudia FP32, FP16, BF16, INT8 e INT4: rango dinámico, precisión y dónde se usa cada una en entrenamiento e inferencia.
+
+Construye una tabla con bytes por parámetro y el total para ambos modelos. Explica por qué INT4 reduce el fichero a la mitad pero no reduce a la mitad la VRAM total en inferencia.
+
+**3. Cuantización y reparto de capas · 20 min**  
+Revisa qué hace la cuantización al tamaño, la calidad y la velocidad, y cómo llama.cpp reparte capas entre GPU y CPU (`-ngl`) y descarga a RAM.
+
+Predice qué ocurre con tu GGUF: con `-ngl 0`, con todas las capas en GPU y con un contexto lo bastante grande para no caber. Anota qué parte se movería a RAM en cada caso.
+
+### Martes · Caché KV, prefill y decode, FlashAttention · 60 min
+
+**4. Caché KV · 20 min**  
+Lee el recurso de estrategias de caché KV e identifica cuáles aplican a llama.cpp. La memoria por token depende de capas, cabezas KV, dimensión por cabeza y bytes por elemento.
+
+Obtén del metadato GGUF (habilidad de la semana 1) el número de capas, de cabezas KV y la dimensión. Calcula la caché para contextos de 2K, 4K y 8K y predice cuánto crece la VRAM al duplicar el contexto.
+
+**5. Prefill y decode · 20 min**  
+Estudia las dos fases de la generación: el prefill procesa el contexto (intensivo en cómputo) y el decode genera token a token (intensivo en ancho de banda). Se miden con métricas distintas: TTFT y tokens por segundo.
+
+Con la misma entrada, predice qué configuración minimiza el TTFT y cuál maximiza los tok/s. Lo verificarás con mediciones el jueves.
+
+**6. FlashAttention y sus límites · 20 min**  
+Estudia qué hace FlashAttention: reduce el tráfico de memoria y la memoria intermedia de la atención sin cambiar la salida. No reduce los pesos ni la caché KV.
+
+Lista tres opciones de llama.cpp relacionadas con la atención o la caché (atenución flash, caché cuantizada) y escribe qué cambia cada una y qué no cambia.
+
+### Miércoles · Descanso
+
+### Jueves · Laboratorio local · 60 min
+
+- **15 min.** Registra la línea base: `nvidia-smi` antes de cargar. Arranca `llama-server` con el LFM3-1.7B y un contexto fijo. Anota VRAM tras la carga y RAM del proceso.
+- **20 min.** Con la misma entrada, repite la petición variando el contexto (p. ej. `-c 2048` frente a `-c 8192`). Registra VRAM, TTFT y tok/s desde los registros del servidor. Si tienes una segunda cuantización, compárala.
+- **15 min.** Empuja el límite: sube el contexto hasta el OOM, o baja las capas en GPU hasta el offload. Registra si falla o se ralentiza, y la VRAM y RAM en ese momento.
+- **10 min.** Exporta los resultados en crudo a CSV o JSON. Anota qué mediste y qué solo inferiste.
+
+### Viernes · Lectura técnica en inglés · 30 min
+
+Lee los apartados de gestión de memoria de la documentación de NVML. Define en una frase cada término en español: *device memory*, *host memory*, *CUDA context* y *reserva*. Explica por qué `nvidia-smi` muestra más uso del que ocupa el fichero del modelo, y registra VRAM libre y usada antes de cargar, después de cargar y durante la generación.
+
+### Sábado · LLM Memory & Performance Lab · 180 min
+
+1. **30 min.** Inicializa el proyecto con uv. Añade las dependencias (subprocess o httpx para controlar el servidor, matplotlib para las gráficas). Define una función que arranca el servidor con una configuración, espera a `/health` y recoge métricas.
+2. **50 min.** Construye la matriz de configuraciones: contexto (2K, 4K, 8K) × capas en GPU × cuantización si hay disponible. Para cada fila mide VRAM, RAM, TTFT y tok/s con la misma entrada y guarda los resultados en CSV.
+3. **50 min.** Registra los casos de OOM y de offload con los flags exactos que los provocan. Representa VRAM frente a contexto y tok/s frente a contexto, separando prefill y decode.
+4. **50 min.** Escribe el README: mejor configuración por contexto para la RTX 2060, justificada con los números, instrucciones de reproducción y limitaciones honestas del hardware.
+
+**Criterio de aceptación.** El CSV o JSON tiene una fila por configuración con sus métricas. Las gráficas muestran el crecimiento lineal de la caché con el contexto. Cada caso de OOM o offload queda documentado con el flag que lo provoca. La mejor configuración se justifica con números, no con impresiones. Otra persona puede reproducirlo con los comandos documentados.
+
+### Domingo · Autoevaluación y documentación · 60 min
+
+Repite la medición más interesante del jueves y compárala con la tabla del sábado. Dedica 15 minutos a responder las preguntas de la tabla sin consultar las soluciones y el resto a revisar tu hipótesis inicial y documentar cómo reproducir la práctica.
+
+| Pregunta | Solución razonada |
+|---|---|
+| ¿Por qué el tamaño del fichero Q4 no coincide con la VRAM usada? | El servidor además reserva contexto de CUDA, búferes de cómputo y caché KV, y partes del modelo pueden no estar cuantizadas. El fichero solo guarda los pesos. |
+| ¿Cómo escala la memoria de la caché KV? | De forma lineal con la longitud del contexto y el lote, proporcional a capas, cabezas KV y dimensión por cabeza. Duplicar el contexto duplica la caché. |
+| ¿Qué diferencia hay entre medir TTFT y tok/s? | El TTFT mide el prefill (intensivo en cómputo); el tok/s mide el decode (intensivo en ancho de banda). Una configuración puede ganar en una y perder en la otra. |
+| ¿Qué ocurre cuando el modelo no cabe en la GPU? | O se descargan capas a CPU y RAM (ralentizando por el ancho de banda) o se produce un OOM. El límite lo marca el contexto y los búferes, no solo los pesos. |
+| ¿Qué reduce FlashAttention y qué no reduce? | Reduce el tráfico de memoria y la memoria intermedia de la atención. No reduce los pesos ni el tamaño de la caché KV. |
+| ¿Cómo se comparan dos configuraciones de forma justa? | Con la misma entrada y parámetros, varias repeticiones, reportando mediana y variabilidad, y distinguiendo arranque en frío y servidor caliente. |
+
+### Biblioteca de la semana 4
+
+- [Estrategias de caché KV](https://huggingface.co/docs/transformers/kv_cache) · EN
+- [Monitorización con NVML](https://docs.nvidia.com/deploy/nvml-api/latest/) · EN
+- [llama.cpp · llama-bench](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md) · EN
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) · EN
+- [Matplotlib · Inicio rápido](https://matplotlib.org/stable/users/explain/quick_start.html) · EN
 
 ## Evaluación del primer mes
 
