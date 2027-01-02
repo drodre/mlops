@@ -6,6 +6,7 @@ import { loadResources, mergeResources } from './resourcePlacement';
 import { loadSavedResourceIds, saveLibraryResources, saveSavedResourceIds } from './libraryStorage';
 import { backupMediaType, buildBackup, mergeBackupState, parseBackup } from './backup';
 import { buildReviewSession, dueCount as srsDueCount, loadSrsCards, reviewQuestion, saveSrsCards, type SrsState } from './srs';
+import { buildExamSession, examDurationSeconds, examPassPercentage } from './exam';
 import { questionsForTopic, topicCategory } from './contentGenerator';
 import { generateWithAI } from './aiGenerator';
 import { Sidebar, Topbar } from './components';
@@ -28,7 +29,9 @@ export default function App() {
   const [completed, setCompleted] = useState<string[]>(loadCompletedLessons);
   const [saved, setSaved] = useState<string[]>(loadSavedResourceIds);
   const [srsCards, setSrsCards] = useState<SrsState>(loadSrsCards);
-  const [quizMode, setQuizMode] = useState<'topic' | 'review'>('topic');
+  const [quizMode, setQuizMode] = useState<'topic' | 'review' | 'exam'>('topic');
+  const [examDeadline, setExamDeadline] = useState<number | null>(null);
+  const [examSecondsLeft, setExamSecondsLeft] = useState<number | null>(null);
   const courseModules = useMemo(() => deriveCourseProgress(completed), [completed]);
   const [globalSearch, setGlobalSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -81,6 +84,18 @@ export default function App() {
   }, [srsCards]);
 
   useEffect(() => {
+    if (examDeadline === null || quizFinished) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
+      setExamSecondsLeft(left);
+      if (left <= 0) setQuizFinished(true);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [examDeadline, quizFinished]);
+
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(''), 3200);
     return () => window.clearTimeout(timer);
@@ -120,6 +135,8 @@ export default function App() {
     setScore(0);
     setQuizFinished(false);
     setQuizTopic('Todos los temas');
+    setExamDeadline(null);
+    setExamSecondsLeft(null);
     setResetOpen(false);
     notify(persisted ? 'Progreso reiniciado a 0% y guardado.' : 'Progreso reiniciado a 0%, pero el navegador no permitió guardarlo.');
   };
@@ -271,6 +288,8 @@ export default function App() {
     setAnswered(false);
     setScore(0);
     setQuizFinished(false);
+    setExamDeadline(null);
+    setExamSecondsLeft(null);
     navigate('practice');
   };
 
@@ -285,6 +304,23 @@ export default function App() {
     setAnswered(false);
     setScore(0);
     setQuizFinished(false);
+    setExamDeadline(null);
+    setExamSecondsLeft(null);
+    navigate('practice');
+  };
+
+  const startExam = () => {
+    const session = buildExamSession(questionBank);
+    if (!session.length) return;
+    setQuizMode('exam');
+    setQuizTopic('Examen');
+    setQuizSession(session);
+    setQuestionIndex(0);
+    setSelectedAnswer(null);
+    setAnswered(false);
+    setScore(0);
+    setQuizFinished(false);
+    setExamDeadline(Date.now() + examDurationSeconds * 1000);
     navigate('practice');
   };
 
@@ -343,7 +379,7 @@ export default function App() {
           {page === 'dashboard' && <Dashboard resources={resources} courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} savedCount={saved.length} onNavigate={navigate} onOpenResource={openResource} onStartQuiz={() => startQuiz('Todos los temas')} onScan={() => setScanOpen(true)} onGenerateTopic={prepareGeneration} onOpenProgramme={setProgrammeModule} />}
           {page === 'library' && <LibraryPage resources={resources} moduleId={libraryModuleId} onModuleId={setLibraryModuleId} query={libraryQuery} onQuery={setLibraryQuery} category={category} onCategory={setCategory} saved={saved} onSave={toggleSaved} onOpen={openResource} onScan={() => setScanOpen(true)} onAddLink={() => setLinkOpen(true)} />}
           {page === 'generate' && <GeneratePage topic={generationTopic} onTopic={setGenerationTopic} format={generationFormat} onFormat={setGenerationFormat} level={generationLevel} onLevel={setGenerationLevel} generated={generated} generating={generating} generationError={generationError} onGenerate={generateContent} onStartTest={() => generated && startQuiz(generated.topic, generated.questions)} onComplete={completeGenerated} onSave={saveGenerated} />}
-          {page === 'practice' && <PracticePage topics={quizTopics} topic={quizTopic} onTopic={setQuizTopic} session={quizSession} questionIndex={questionIndex} selectedAnswer={selectedAnswer} answered={answered} score={score} finished={quizFinished} onStart={() => startQuiz(quizTopic)} onSelectAnswer={selectAnswer} onCheck={checkAnswer} onNext={nextQuestion} onRetry={() => quizMode === 'review' ? startReview() : startQuiz(quizTopic, quizSession ?? undefined)} onNavigate={navigate} onReview={startReview} reviewDue={srsDueCount(srsCards)} />}
+          {page === 'practice' && <PracticePage topics={quizTopics} topic={quizTopic} onTopic={setQuizTopic} session={quizSession} questionIndex={questionIndex} selectedAnswer={selectedAnswer} answered={answered} score={score} finished={quizFinished} onStart={() => startQuiz(quizTopic)} onSelectAnswer={selectAnswer} onCheck={checkAnswer} onNext={nextQuestion} onRetry={() => quizMode === 'review' ? startReview() : quizMode === 'exam' ? startExam() : startQuiz(quizTopic, quizSession ?? undefined)} onNavigate={navigate} onReview={startReview} reviewDue={srsDueCount(srsCards)} onExam={startExam} examSecondsLeft={examSecondsLeft} isExam={quizMode === 'exam'} />}
           {page === 'progress' && <ProgressPage courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} studyMinutes={resources.filter((resource) => completed.includes(resource.id)).reduce((total, resource) => total + (resource.duration ?? 0), 0)} savedCount={saved.length} onNavigate={navigate} onReset={() => setResetOpen(true)} onExport={exportProgress} onImportFile={importProgress} />}
           </Suspense>
         </main>

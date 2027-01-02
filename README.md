@@ -26,6 +26,7 @@ npm test
 - Generador de lecciones, resúmenes, laboratorios y tests.
 - Tests interactivos con corrección, explicación y resultado final.
 - Repaso inteligente con repetición espaciada (Leitner): las preguntas que fallas reaparecen antes y las acertadas esperan más.
+- Modo examen simulado: 10 preguntas aleatorias, 10 minutos de cronómetro y veredicto de apto a partir del 60%.
 - Guardados, lecciones completadas, recursos generados y vista de progreso persistentes.
 - Exportación e importación del progreso como archivo JSON: backup descargable y restauración sin perder datos.
 - Diseño responsive y atajo de búsqueda `Ctrl/Cmd + K`.
@@ -62,6 +63,10 @@ En la vista **Mi progreso** puedes descargar un backup en JSON con las lecciones
 Cada respuesta actualiza una tarjeta de repaso por pregunta: acertar sube la tarjeta una caja (máximo 5) y fallar la devuelve a la primera. Los intervalos por caja son 10 minutos, 1 día, 3 días, 7 días y 21 días. Las tarjetas se guardan en `localStorage` (`nexo-srs-cards`) y "Reiniciar progreso" también las vacía.
 
 En Practicar, **Repaso inteligente** arma una sesión con las tarjetas vencidas primero (la más atrasada al principio), después preguntas nunca vistas y por último las que aún no tocan, para que siempre haya repaso disponible.
+
+## Modo examen
+
+En Practicar, **Modo examen** arma una simulación con 10 preguntas aleatorias de todo el banco (sin repeticiones, sorteo nuevo en cada examen) y un cronómetro de 10 minutos visible durante el test. Cuando el tiempo se agota, el examen termina con la puntuación acumulada hasta ese momento. La pantalla de resultados marca el examen como **Apto** con un 60% o más de aciertos. Las respuestas del examen también alimentan las tarjetas de repaso.
 
 ## Catálogo de lecturas y prácticas
 
@@ -106,6 +111,7 @@ HTTP Basic Auth codifica las credenciales, pero no las cifra. Úsala solo en una
 - `src/data.ts`: contenido, recursos, documentos y banco de preguntas.
 - `src/contentGenerator.ts`: generador local y selección de preguntas.
 - `src/srs.ts`: tarjetas de repetición espaciada y construcción de sesiones de repaso.
+- `src/exam.ts`: sorteo de sesiones de examen y constantes del modo examen.
 - `src/aiGenerator.ts`: generación con Strata y fallback local.
 - `src/useModalFocus.ts`: foco inicial, trampa de teclado y retorno de foco en modales.
 - `server.mjs`: servidor Node de producción para `dist/`, API y rate limiting.
