@@ -18,3 +18,4 @@ Slice boundary: this feature is one work unit (~350 authored lines) in commit a5
 ## Log
 - L1: "Perfecto sigamos el orden que me has propuesto" — user approves the 3-feature plan (export/import progress, SRS, exam mode) in that order.
 - L2: Verification — 8 new tests pass (5 module + 3 UI). Full `npm test` shows 4-5 failures that reproduce identically on the unmodified baseline (modal focus/reload tests fail under full-suite parallel load, pass in isolation); pre-existing flakiness, not caused by this feature. `npm run build` (tsc -b + vite) passes.
+- L-final: Feature delivered — merged to main (fast-forward) and pushed to origin/main as part of 400a79f..e506dab, per the user's instruction "fusionamos y pusheamos rama".

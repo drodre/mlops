@@ -19,3 +19,4 @@ Slice boundary: one work unit (~300 authored lines) in commit 32ac420, separate 
 - L1: "Perfecto sigamos el orden que me has propuesto" — user approves the 3-feature plan (export/import progress, SRS, exam mode) in that order.
 - L2: Verification — 12 new tests pass (8 module + 4 UI). Full suite shows the same 5 pre-existing flaky failures as the unmodified baseline (documented in odd/tasks/export-import-progress.md); all affected tests pass in isolation with these changes. `npm run build` passes.
 - L3: Reset now also clears SRS cards (`nexo-srs-cards`); pinned by the 'clears review cards' UI test.
+- L-final: Feature delivered — merged to main (fast-forward) and pushed to origin/main as part of 400a79f..e506dab, per the user's instruction "fusionamos y pusheamos rama".

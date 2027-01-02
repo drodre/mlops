@@ -18,3 +18,4 @@ Slice boundary: one work unit (~250 authored lines) in commit 30647ea, after the
 ## Log
 - L1: "Perfecto sigamos el orden que me has propuesto" — user approves the 3-feature plan (export/import progress, SRS, exam mode) in that order.
 - L2: Verification — 6 new tests pass (3 module + 3 UI, including timer expiry under fake timers and a full 10-answer exam). Full suite shows the same 5 pre-existing flaky failures as the unmodified baseline; `npm run build` passes.
+- L-final: Feature delivered — merged to main (fast-forward) and pushed to origin/main as part of 400a79f..e506dab, per the user's instruction "fusionamos y pusheamos rama".
