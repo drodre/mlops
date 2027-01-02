@@ -56,7 +56,7 @@ export function buildReviewSession(pool: Question[], cards: SrsState, now = Date
   return [...due, ...unseen, ...future].slice(0, size);
 }
 
-function isCard(value: unknown): value is SrsCard {
+export function isCard(value: unknown): value is SrsCard {
   if (!value || typeof value !== 'object') return false;
   const card = value as Partial<SrsCard>;
   return typeof card.box === 'number' && Number.isInteger(card.box) && card.box >= 1 && card.box <= 5

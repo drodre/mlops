@@ -54,13 +54,13 @@ El porcentaje de la ruta se calcula con las 10 lecciones base: cada módulo usa 
 
 ## Exportar e importar progreso
 
-En la vista **Mi progreso** puedes descargar un backup en JSON con las lecciones completadas, los guardados y la biblioteca personal (los recursos base ya forman parte del catálogo y no se incluyen). El archivo se llama `nexo-backup-<fecha>.json`.
+En la vista **Mi progreso** puedes descargar un backup en JSON con las lecciones completadas, los guardados, la biblioteca personal (los recursos base ya forman parte del catálogo y no se incluyen) y las tarjetas de repaso de la repetición espaciada. El archivo se llama `nexo-backup-<fecha>.json`.
 
-**Importar backup** lee ese archivo y lo fusiona con el estado actual: las lecciones completadas y los guardados se combinan sin duplicar, y los recursos se integran en la biblioteca siguiendo la regla de fuente y título. La importación nunca borra datos: para restaurar una copia limpia, reinicia el progreso primero y después importa. Un archivo corrupto, de otra aplicación o con una versión desconocida se rechaza sin cambiar nada.
+**Importar backup** lee ese archivo y lo fusiona con el estado actual: las lecciones completadas y los guardados se combinan sin duplicar, los recursos se integran en la biblioteca siguiendo la regla de fuente y título, y las tarjetas de repaso se fusionan por pregunta conservando la más avanzada (mayor caja; a igual caja, la que antes vence). La importación nunca borra datos: para restaurar una copia limpia, reinicia el progreso primero y después importa. Los backups antiguos sin tarjetas siguen siendo válidos y se importan con el progreso existente. Un archivo corrupto, de otra aplicación o con una versión desconocida se rechaza sin cambiar nada.
 
 ## Repetición espaciada
 
-Cada respuesta actualiza una tarjeta de repaso por pregunta: acertar sube la tarjeta una caja (máximo 5) y fallar la devuelve a la primera. Los intervalos por caja son 10 minutos, 1 día, 3 días, 7 días y 21 días. Las tarjetas se guardan en `localStorage` (`nexo-srs-cards`) y "Reiniciar progreso" también las vacía.
+Cada respuesta actualiza una tarjeta de repaso por pregunta: acertar sube la tarjeta una caja (máximo 5) y fallar la devuelve a la primera. Los intervalos por caja son 10 minutos, 1 día, 3 días, 7 días y 21 días. Las tarjetas se guardan en `localStorage` (`nexo-srs-cards`) y "Reiniciar progreso" también las vacía. Las tarjetas viajan en el backup JSON: se exportan con el progreso y al importar se fusionan conservando la más avanzada de cada pregunta.
 
 En Practicar, **Repaso inteligente** arma una sesión con las tarjetas vencidas primero (la más atrasada al principio), después preguntas nunca vistas y por último las que aún no tocan, para que siempre haya repaso disponible.
 

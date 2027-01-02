@@ -142,7 +142,7 @@ export default function App() {
   };
 
   const exportProgress = () => {
-    const backup = buildBackup(completed, saved, resources);
+    const backup = buildBackup(completed, saved, resources, srsCards);
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: backupMediaType });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -161,13 +161,14 @@ export default function App() {
       notify('El archivo no es un backup válido de Nexo; no se cambió nada.');
       return;
     }
-    const merged = mergeBackupState({ completed, saved, resources }, backup);
+    const merged = mergeBackupState({ completed, saved, resources, srsCards }, backup);
     setCompleted(merged.completed);
     setSaved(merged.saved);
     setResources(merged.resources);
+    setSrsCards(merged.srsCards);
     const persisted = saveLibraryResources(merged.resources);
     notify(persisted
-      ? `Backup importado: ${merged.completed.length} lecciones completadas y ${merged.resources.length} recursos personalizados.`
+      ? `Backup importado: ${merged.completed.length} lecciones completadas, ${merged.resources.length} recursos personalizados y ${Object.keys(merged.srsCards).length} tarjetas de repaso.`
       : 'Backup importado solo para esta sesión: no se pudo guardar en el navegador.');
   };
 
