@@ -1,8 +1,9 @@
-import { ArrowUpRight, BarChart3, CheckCircle2, Clock3, RotateCcw, Target, TrendingUp } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowUpRight, BarChart3, CheckCircle2, Clock3, Download, RotateCcw, Target, TrendingUp, Upload } from 'lucide-react';
 import type { Module } from './data';
 import { ModuleGlyph } from './components';
 
-export function ProgressPage({ courseModules, overallProgress, completedLessons, studyMinutes, savedCount, onNavigate, onReset }: {
+export function ProgressPage({ courseModules, overallProgress, completedLessons, studyMinutes, savedCount, onNavigate, onReset, onExport, onImportFile }: {
   courseModules: Module[];
   overallProgress: number;
   completedLessons: number;
@@ -10,7 +11,10 @@ export function ProgressPage({ courseModules, overallProgress, completedLessons,
   savedCount: number;
   onNavigate: (page: 'library' | 'generate' | 'practice' | 'dashboard') => void;
   onReset: () => void;
+  onExport: () => void;
+  onImportFile: (file: File) => void;
 }) {
+  const importRef = useRef<HTMLInputElement>(null);
   const nextModule = courseModules.find((module) => module.progress < 100);
   const studyTime = studyMinutes >= 60
     ? `${Math.floor(studyMinutes / 60)} h ${studyMinutes % 60} min`
@@ -18,7 +22,7 @@ export function ProgressPage({ courseModules, overallProgress, completedLessons,
 
   return (
     <div className="page progress-page">
-      <div className="page-heading"><div><div className="eyebrow"><BarChart3 size={14} /> MI PROGRESO</div><h1>Pequeños avances, grandes saltos.</h1><p>Una visión de lo que has aprendido y de dónde seguir.</p></div><div className="heading-actions"><button className="button secondary" onClick={onReset}><RotateCcw size={16} /> Reiniciar progreso</button><button className="button secondary" onClick={() => onNavigate('practice')}><Target size={16} /> Practicar ahora</button></div></div>
+      <div className="page-heading"><div><div className="eyebrow"><BarChart3 size={14} /> MI PROGRESO</div><h1>Pequeños avances, grandes saltos.</h1><p>Una visión de lo que has aprendido y de dónde seguir.</p></div><div className="heading-actions"><input ref={importRef} type="file" accept="application/json,.json" aria-label="Seleccionar archivo de backup" className="backup-file-input" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) onImportFile(file); }} /><button className="button secondary" onClick={onExport}><Download size={16} /> Exportar progreso</button><button className="button secondary" onClick={() => importRef.current?.click()}><Upload size={16} /> Importar backup</button><button className="button secondary" onClick={onReset}><RotateCcw size={16} /> Reiniciar progreso</button><button className="button secondary" onClick={() => onNavigate('practice')}><Target size={16} /> Practicar ahora</button></div></div>
       <section className="progress-hero"><div><span className="section-kicker">PROGRESO GENERAL</span><h2>{overallProgress === 0 ? 'Tu ruta está lista para empezar.' : 'Tu ruta está tomando forma.'}</h2><p>{overallProgress === 0 ? 'Todos los módulos están pendientes y puedes empezar cuando quieras.' : <>Has completado <strong>{completedLessons} lecciones</strong>. {nextModule ? <>Continúa con <strong>{nextModule.title}</strong>.</> : 'Has completado todos los módulos de la ruta.'}</>}</p><div className="progress-hero-bar"><span style={{ width: `${overallProgress}%` }} /></div><div className="progress-hero-labels"><span>Inicio</span><strong>{overallProgress}% completado</strong><span>Meta</span></div></div><div className="progress-hero-stat"><TrendingUp size={23} /><strong>{overallProgress}%</strong><span>completado</span></div></section>
       <div className="progress-grid">
         <section className="activity-card"><div className="section-heading"><div><span className="section-kicker">ACTIVIDAD</span><h2>Progreso por módulo</h2></div><span className="activity-total"><Clock3 size={15} /> {studyTime} de material</span></div><div className="bar-chart">{courseModules.map((module) => <div className="bar-column" key={module.id}><span className="bar-value">{module.progress}%</span><div className="bar-track"><span style={{ height: `${module.progress}%` }} /></div><small>{module.number}</small></div>)}</div><div className="chart-caption"><span className="local-dot" /> {completedLessons} lecciones · {savedCount} guardados · ruta basada en lecciones base</div></section>

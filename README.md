@@ -26,6 +26,7 @@ npm test
 - Generador de lecciones, resúmenes, laboratorios y tests.
 - Tests interactivos con corrección, explicación y resultado final.
 - Guardados, lecciones completadas, recursos generados y vista de progreso persistentes.
+- Exportación e importación del progreso como archivo JSON: backup descargable y restauración sin perder datos.
 - Diseño responsive y atajo de búsqueda `Ctrl/Cmd + K`.
 
 ## Producción local
@@ -48,6 +49,12 @@ El build separa React y el renderizado Markdown en chunks propios. Las páginas 
 ## Progreso y almacenamiento
 
 El porcentaje de la ruta se calcula con las 10 lecciones base: cada módulo usa sus lecciones base como denominador estable. Los recursos importados y los contenidos generados se guardan en la biblioteca personal y no inflan ese denominador. Las lecciones completadas, los guardados y los recursos personalizados se conservan en `localStorage`; reiniciar el progreso no borra la biblioteca ni los guardados.
+
+## Exportar e importar progreso
+
+En la vista **Mi progreso** puedes descargar un backup en JSON con las lecciones completadas, los guardados y la biblioteca personal (los recursos base ya forman parte del catálogo y no se incluyen). El archivo se llama `nexo-backup-<fecha>.json`.
+
+**Importar backup** lee ese archivo y lo fusiona con el estado actual: las lecciones completadas y los guardados se combinan sin duplicar, y los recursos se integran en la biblioteca siguiendo la regla de fuente y título. La importación nunca borra datos: para restaurar una copia limpia, reinicia el progreso primero y después importa. Un archivo corrupto, de otra aplicación o con una versión desconocida se rechaza sin cambiar nada.
 
 ## Catálogo de lecturas y prácticas
 
@@ -87,6 +94,7 @@ HTTP Basic Auth codifica las credenciales, pero no las cifra. Úsala solo en una
 - `src/App.tsx`: estado y flujos de la aplicación.
 - `src/courseProgress.ts`: cálculo del progreso a partir de lecciones completadas.
 - `src/libraryStorage.ts`: persistencia de biblioteca y guardados.
+- `src/backup.ts`: construcción, validación y fusión de backups de progreso.
 - `tests/`: pruebas automatizadas de la lógica local.
 - `src/data.ts`: contenido, recursos, documentos y banco de preguntas.
 - `src/contentGenerator.ts`: generador local y selección de preguntas.

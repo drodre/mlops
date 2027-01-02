@@ -4,6 +4,7 @@ import type { Module, Question, Resource } from './data';
 import { deriveCourseProgress, overallCourseProgress, loadCompletedLessons, saveCompletedLessons } from './courseProgress';
 import { loadResources, mergeResources } from './resourcePlacement';
 import { loadSavedResourceIds, saveLibraryResources, saveSavedResourceIds } from './libraryStorage';
+import { backupMediaType, buildBackup, mergeBackupState, parseBackup } from './backup';
 import { questionsForTopic, topicCategory } from './contentGenerator';
 import { generateWithAI } from './aiGenerator';
 import { Sidebar, Topbar } from './components';
@@ -113,6 +114,36 @@ export default function App() {
     setQuizTopic('Todos los temas');
     setResetOpen(false);
     notify(persisted ? 'Progreso reiniciado a 0% y guardado.' : 'Progreso reiniciado a 0%, pero el navegador no permitió guardarlo.');
+  };
+
+  const exportProgress = () => {
+    const backup = buildBackup(completed, saved, resources);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: backupMediaType });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `nexo-backup-${backup.exportedAt.slice(0, 10)}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    if (typeof URL.revokeObjectURL === 'function') window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    notify('Backup de tu progreso descargado');
+  };
+
+  const importProgress = async (file: File) => {
+    const backup = parseBackup(await file.text());
+    if (!backup) {
+      notify('El archivo no es un backup válido de Nexo; no se cambió nada.');
+      return;
+    }
+    const merged = mergeBackupState({ completed, saved, resources }, backup);
+    setCompleted(merged.completed);
+    setSaved(merged.saved);
+    setResources(merged.resources);
+    const persisted = saveLibraryResources(merged.resources);
+    notify(persisted
+      ? `Backup importado: ${merged.completed.length} lecciones completadas y ${merged.resources.length} recursos personalizados.`
+      : 'Backup importado solo para esta sesión: no se pudo guardar en el navegador.');
   };
 
   const navigate = (nextPage: Page) => {
@@ -287,7 +318,7 @@ export default function App() {
           {page === 'library' && <LibraryPage resources={resources} moduleId={libraryModuleId} onModuleId={setLibraryModuleId} query={libraryQuery} onQuery={setLibraryQuery} category={category} onCategory={setCategory} saved={saved} onSave={toggleSaved} onOpen={openResource} onScan={() => setScanOpen(true)} onAddLink={() => setLinkOpen(true)} />}
           {page === 'generate' && <GeneratePage topic={generationTopic} onTopic={setGenerationTopic} format={generationFormat} onFormat={setGenerationFormat} level={generationLevel} onLevel={setGenerationLevel} generated={generated} generating={generating} generationError={generationError} onGenerate={generateContent} onStartTest={() => generated && startQuiz(generated.topic, generated.questions)} onComplete={completeGenerated} onSave={saveGenerated} />}
           {page === 'practice' && <PracticePage topics={quizTopics} topic={quizTopic} onTopic={setQuizTopic} session={quizSession} questionIndex={questionIndex} selectedAnswer={selectedAnswer} answered={answered} score={score} finished={quizFinished} onStart={() => startQuiz(quizTopic)} onSelectAnswer={selectAnswer} onCheck={checkAnswer} onNext={nextQuestion} onRetry={() => startQuiz(quizTopic, quizSession ?? undefined)} onNavigate={navigate} />}
-          {page === 'progress' && <ProgressPage courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} studyMinutes={resources.filter((resource) => completed.includes(resource.id)).reduce((total, resource) => total + (resource.duration ?? 0), 0)} savedCount={saved.length} onNavigate={navigate} onReset={() => setResetOpen(true)} />}
+          {page === 'progress' && <ProgressPage courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} studyMinutes={resources.filter((resource) => completed.includes(resource.id)).reduce((total, resource) => total + (resource.duration ?? 0), 0)} savedCount={saved.length} onNavigate={navigate} onReset={() => setResetOpen(true)} onExport={exportProgress} onImportFile={importProgress} />}
           </Suspense>
         </main>
       </div>
