@@ -25,6 +25,7 @@ npm test
 - Los documentos `Planificacion-DevOps-IA.md` y `Hudl-MLOps-Edge.md` ya están indexados.
 - Generador de lecciones, resúmenes, laboratorios y tests.
 - Tests interactivos con corrección, explicación y resultado final.
+- Repaso inteligente con repetición espaciada (Leitner): las preguntas que fallas reaparecen antes y las acertadas esperan más.
 - Guardados, lecciones completadas, recursos generados y vista de progreso persistentes.
 - Exportación e importación del progreso como archivo JSON: backup descargable y restauración sin perder datos.
 - Diseño responsive y atajo de búsqueda `Ctrl/Cmd + K`.
@@ -55,6 +56,12 @@ El porcentaje de la ruta se calcula con las 10 lecciones base: cada módulo usa 
 En la vista **Mi progreso** puedes descargar un backup en JSON con las lecciones completadas, los guardados y la biblioteca personal (los recursos base ya forman parte del catálogo y no se incluyen). El archivo se llama `nexo-backup-<fecha>.json`.
 
 **Importar backup** lee ese archivo y lo fusiona con el estado actual: las lecciones completadas y los guardados se combinan sin duplicar, y los recursos se integran en la biblioteca siguiendo la regla de fuente y título. La importación nunca borra datos: para restaurar una copia limpia, reinicia el progreso primero y después importa. Un archivo corrupto, de otra aplicación o con una versión desconocida se rechaza sin cambiar nada.
+
+## Repetición espaciada
+
+Cada respuesta actualiza una tarjeta de repaso por pregunta: acertar sube la tarjeta una caja (máximo 5) y fallar la devuelve a la primera. Los intervalos por caja son 10 minutos, 1 día, 3 días, 7 días y 21 días. Las tarjetas se guardan en `localStorage` (`nexo-srs-cards`) y "Reiniciar progreso" también las vacía.
+
+En Practicar, **Repaso inteligente** arma una sesión con las tarjetas vencidas primero (la más atrasada al principio), después preguntas nunca vistas y por último las que aún no tocan, para que siempre haya repaso disponible.
 
 ## Catálogo de lecturas y prácticas
 
@@ -98,6 +105,7 @@ HTTP Basic Auth codifica las credenciales, pero no las cifra. Úsala solo en una
 - `tests/`: pruebas automatizadas de la lógica local.
 - `src/data.ts`: contenido, recursos, documentos y banco de preguntas.
 - `src/contentGenerator.ts`: generador local y selección de preguntas.
+- `src/srs.ts`: tarjetas de repetición espaciada y construcción de sesiones de repaso.
 - `src/aiGenerator.ts`: generación con Strata y fallback local.
 - `src/useModalFocus.ts`: foco inicial, trampa de teclado y retorno de foco en modales.
 - `server.mjs`: servidor Node de producción para `dist/`, API y rate limiting.

@@ -118,3 +118,5 @@
 .progress-module-name small { color: #a0a4b2; font-size: 9px; }
 .progress-module-row .progress-track { flex: 1; }
 .progress-module-row > b { width: 32px; color: #8b7cdd; font-size: 10px; text-align: right; }
+.practice-review-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.practice-review-note { font-size: 12px; color: #6f7891; }

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import type { Module, Question, Resource } from './data';
+import { questionBank, type Module, type Question, type Resource } from './data';
 import { deriveCourseProgress, overallCourseProgress, loadCompletedLessons, saveCompletedLessons } from './courseProgress';
 import { loadResources, mergeResources } from './resourcePlacement';
 import { loadSavedResourceIds, saveLibraryResources, saveSavedResourceIds } from './libraryStorage';
 import { backupMediaType, buildBackup, mergeBackupState, parseBackup } from './backup';
+import { buildReviewSession, dueCount as srsDueCount, loadSrsCards, reviewQuestion, saveSrsCards, type SrsState } from './srs';
 import { questionsForTopic, topicCategory } from './contentGenerator';
 import { generateWithAI } from './aiGenerator';
 import { Sidebar, Topbar } from './components';
@@ -26,6 +27,8 @@ export default function App() {
   const [resources, setResources] = useState<Resource[]>(loadResources);
   const [completed, setCompleted] = useState<string[]>(loadCompletedLessons);
   const [saved, setSaved] = useState<string[]>(loadSavedResourceIds);
+  const [srsCards, setSrsCards] = useState<SrsState>(loadSrsCards);
+  const [quizMode, setQuizMode] = useState<'topic' | 'review'>('topic');
   const courseModules = useMemo(() => deriveCourseProgress(completed), [completed]);
   const [globalSearch, setGlobalSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,6 +77,10 @@ export default function App() {
   }, [saved]);
 
   useEffect(() => {
+    saveSrsCards(srsCards);
+  }, [srsCards]);
+
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(''), 3200);
     return () => window.clearTimeout(timer);
@@ -103,6 +110,7 @@ export default function App() {
   const resetProgress = () => {
     const persisted = saveCompletedLessons([]);
     setCompleted([]);
+    setSrsCards({});
     setGenerated(null);
     setGenerationError('');
     setQuizSession(null);
@@ -255,7 +263,22 @@ export default function App() {
     const pool = customQuestions?.length ? customQuestions : questionsForTopic(selectedTopic);
     const session = pool.slice(0, 5);
     if (!session.length) return;
+    setQuizMode('topic');
     setQuizTopic(selectedTopic);
+    setQuizSession(session);
+    setQuestionIndex(0);
+    setSelectedAnswer(null);
+    setAnswered(false);
+    setScore(0);
+    setQuizFinished(false);
+    navigate('practice');
+  };
+
+  const startReview = () => {
+    const session = buildReviewSession(questionBank, srsCards);
+    if (!session.length) return;
+    setQuizMode('review');
+    setQuizTopic('Repaso');
     setQuizSession(session);
     setQuestionIndex(0);
     setSelectedAnswer(null);
@@ -272,7 +295,10 @@ export default function App() {
   const checkAnswer = () => {
     if (!quizSession || selectedAnswer === null || answered) return;
     setAnswered(true);
-    if (selectedAnswer === quizSession[questionIndex].correct) setScore((current) => current + 1);
+    const question = quizSession[questionIndex];
+    const correct = selectedAnswer === question.correct;
+    if (correct) setScore((current) => current + 1);
+    setSrsCards((current) => ({ ...current, [question.id]: reviewQuestion(current[question.id], correct) }));
   };
 
   const nextQuestion = () => {
@@ -317,7 +343,7 @@ export default function App() {
           {page === 'dashboard' && <Dashboard resources={resources} courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} savedCount={saved.length} onNavigate={navigate} onOpenResource={openResource} onStartQuiz={() => startQuiz('Todos los temas')} onScan={() => setScanOpen(true)} onGenerateTopic={prepareGeneration} onOpenProgramme={setProgrammeModule} />}
           {page === 'library' && <LibraryPage resources={resources} moduleId={libraryModuleId} onModuleId={setLibraryModuleId} query={libraryQuery} onQuery={setLibraryQuery} category={category} onCategory={setCategory} saved={saved} onSave={toggleSaved} onOpen={openResource} onScan={() => setScanOpen(true)} onAddLink={() => setLinkOpen(true)} />}
           {page === 'generate' && <GeneratePage topic={generationTopic} onTopic={setGenerationTopic} format={generationFormat} onFormat={setGenerationFormat} level={generationLevel} onLevel={setGenerationLevel} generated={generated} generating={generating} generationError={generationError} onGenerate={generateContent} onStartTest={() => generated && startQuiz(generated.topic, generated.questions)} onComplete={completeGenerated} onSave={saveGenerated} />}
-          {page === 'practice' && <PracticePage topics={quizTopics} topic={quizTopic} onTopic={setQuizTopic} session={quizSession} questionIndex={questionIndex} selectedAnswer={selectedAnswer} answered={answered} score={score} finished={quizFinished} onStart={() => startQuiz(quizTopic)} onSelectAnswer={selectAnswer} onCheck={checkAnswer} onNext={nextQuestion} onRetry={() => startQuiz(quizTopic, quizSession ?? undefined)} onNavigate={navigate} />}
+          {page === 'practice' && <PracticePage topics={quizTopics} topic={quizTopic} onTopic={setQuizTopic} session={quizSession} questionIndex={questionIndex} selectedAnswer={selectedAnswer} answered={answered} score={score} finished={quizFinished} onStart={() => startQuiz(quizTopic)} onSelectAnswer={selectAnswer} onCheck={checkAnswer} onNext={nextQuestion} onRetry={() => quizMode === 'review' ? startReview() : startQuiz(quizTopic, quizSession ?? undefined)} onNavigate={navigate} onReview={startReview} reviewDue={srsDueCount(srsCards)} />}
           {page === 'progress' && <ProgressPage courseModules={courseModules} overallProgress={overallProgress} completedLessons={completed.length} studyMinutes={resources.filter((resource) => completed.includes(resource.id)).reduce((total, resource) => total + (resource.duration ?? 0), 0)} savedCount={saved.length} onNavigate={navigate} onReset={() => setResetOpen(true)} onExport={exportProgress} onImportFile={importProgress} />}
           </Suspense>
         </main>
